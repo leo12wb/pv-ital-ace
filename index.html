@@ -243,6 +243,36 @@ header{background:linear-gradient(135deg,#052e16,#15803d,#16a34a);padding:18px 2
   .hdr-titles h1{font-size:.95rem}
   .tab{padding:10px 12px;font-size:.76rem}
 }
+/* PLANO DE ESTUDO */
+.plano-header{background:linear-gradient(135deg,#052e16,#15803d);color:#fff;border-radius:var(--radius);padding:20px;margin-bottom:16px}
+.plano-header h2{font-size:1.1rem;font-weight:700;margin-bottom:6px}
+.plano-header p{font-size:.8rem;color:#bbf7d0;line-height:1.5}
+.plano-semana{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-bottom:16px}
+.plano-dia{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.plano-dia-titulo{padding:12px 16px;font-weight:700;font-size:.9rem;color:#fff;display:flex;align-items:center;gap:8px}
+.plano-dia-titulo.seg{background:#15803d}
+.plano-dia-titulo.ter{background:#0d9488}
+.plano-dia-titulo.qua{background:#1d4ed8}
+.plano-dia-titulo.qui{background:#7c3aed}
+.plano-dia-titulo.sex{background:#b45309}
+.plano-bloco{padding:12px 16px;border-bottom:1px solid var(--border)}
+.plano-bloco:last-child{border-bottom:none}
+.plano-bloco-titulo{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.plano-bloco-nome{font-weight:600;font-size:.85rem}
+.plano-pri{font-size:.65rem;font-weight:700;padding:2px 8px;border-radius:10px;white-space:nowrap}
+.pri-alta{background:#fef2f2;color:#dc2626}
+.pri-media{background:#fffbeb;color:#d97706}
+.pri-baixa{background:#f0fdf4;color:#15803d}
+.plano-horario{font-size:.75rem;color:var(--muted);margin-bottom:4px}
+.plano-topicos{font-size:.78rem;color:var(--text);line-height:1.6}
+.plano-simulado{font-size:.75rem;color:var(--ace-primary);font-weight:600;margin-top:5px}
+.plano-legenda{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px;margin-bottom:14px}
+.plano-legenda h3{font-size:.88rem;font-weight:700;margin-bottom:8px;color:var(--ace-primary)}
+.plano-leg-items{font-size:.8rem;color:var(--text);display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.plano-obs{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px}
+.plano-obs h3{font-size:.88rem;font-weight:700;margin-bottom:8px;color:var(--ace-primary)}
+.plano-obs ul{padding-left:16px;font-size:.82rem;line-height:2;color:var(--text)}
+.plano-meta{font-size:.72rem;color:var(--muted);margin-top:5px}
 </style>
 </head>
 <body>
@@ -275,6 +305,7 @@ header{background:linear-gradient(135deg,#052e16,#15803d,#16a34a);padding:18px 2
     <div class="tab" onclick="mudarTab('simulados',this)">📝 Simulados</div>
     <div class="tab" onclick="mudarTab('provas',this)">📋 Provas</div>
     <div class="tab" onclick="mudarTab('relatorio',this)">📊 Relatório</div>
+    <div class="tab" onclick="mudarTab('plano',this)">📅 Plano de Estudo</div>
   </div>
 </div>
 
@@ -403,6 +434,36 @@ header{background:linear-gradient(135deg,#052e16,#15803d,#16a34a);padding:18px 2
       <div class="prova-aviso" id="prova-aviso">⚠️ Responda todas as questões antes de corrigir, ou a prova será corrigida com as respostas marcadas até agora.</div>
       <button class="btn-corrigir-prova" id="btn-corrigir" onclick="corrigirProva()">✅ Corrigir Prova</button>
       <div style="height:40px"></div>
+    </div>
+  </div>
+
+  <!-- PLANO DE ESTUDO -->
+  <div id="sec-plano" class="secao">
+    <div class="plano-header">
+      <h2>📅 Plano de Estudo — Segunda a Sexta</h2>
+      <p>Baseado nos 10 simulados disponíveis (220 questões no total), distribuídas em 6 disciplinas.</p>
+    </div>
+
+    <div class="plano-semana" id="plano-semana"></div>
+
+    <div class="plano-legenda">
+      <h3>Legenda de Prioridade</h3>
+      <div class="plano-leg-items">
+        <span class="plano-pri pri-alta">Alta</span> Disciplinas com maior peso nos simulados
+        <span class="plano-pri pri-media" style="margin-left:16px">Média</span> Disciplinas de suporte
+        <span class="plano-pri pri-baixa" style="margin-left:16px">Baixa</span> Revisão e reforço
+      </div>
+    </div>
+
+    <div class="plano-obs">
+      <h3>Orientações Gerais</h3>
+      <ul>
+        <li>Comece cada sessão revisando os flashcards da disciplina do dia.</li>
+        <li>Após estudar, faça o quiz filtrado pela disciplina para fixação.</li>
+        <li>Nos simulados longos (60 questões), divida em duas sessões de 30.</li>
+        <li>Registre seus erros no mapa mental para retomar na revisão da sexta.</li>
+        <li>Priorize Endemias e Conhecimentos Específicos — maior peso no edital.</li>
+      </ul>
     </div>
   </div>
 
@@ -2338,6 +2399,139 @@ function mudarTab(id,el){
   document.getElementById('sec-'+id).classList.add('ativa');
   if(id==='relatorio') mostrarRelatorio();
   if(id==='provas'){ voltarProvas(); }
+  if(id==='plano') renderPlanoEstudo();
+}
+
+function renderPlanoEstudo(){
+  const c = document.getElementById('plano-semana');
+  if(c.dataset.rendered) return;
+  c.dataset.rendered = '1';
+
+  const dias = [
+    {
+      id:'seg', label:'Segunda-feira', emoji:'🟢',
+      blocos:[
+        {
+          nome:'Língua Portuguesa', pri:'Alta',
+          horario:'Manhã — 1h30',
+          topicos:'Pontuação e uso da vírgula · Vozes verbais (ativa/passiva/reflexiva) · Crase · Concordância nominal e verbal · Classes de palavras: substantivo, adjunto adnominal',
+          simulado:'Sim 1 (Q1–Q5) · Sim 4 (Q1–Q5) · Sim 9 (Q1–Q10)',
+          meta:'~20 questões de LP + revisão de flashcards'
+        },
+        {
+          nome:'Revisão Rápida do Dia Anterior', pri:'Baixa',
+          horario:'Noite — 20min',
+          topicos:'Rever erros do quiz de LP · Anotar dúvidas no caderno',
+          simulado:'',
+          meta:'Fechar o ciclo de aprendizagem'
+        }
+      ]
+    },
+    {
+      id:'ter', label:'Terça-feira', emoji:'🔵',
+      blocos:[
+        {
+          nome:'Matemática', pri:'Alta',
+          horario:'Manhã — 1h30',
+          topicos:'Regra de três simples e composta · Porcentagem (cálculo de imóveis/dia) · Frações e operações básicas · Proporções · MDC e MMC',
+          simulado:'Sim 1 (Q6–Q10) · Sim 5 (Q1–Q5) · Sim 6 (Q5–Q7) · Sim 9 (Q11–Q20)',
+          meta:'~25 questões de Matemática'
+        },
+        {
+          nome:'Saúde Pública e SUS', pri:'Média',
+          horario:'Tarde — 1h',
+          topicos:'Princípios do SUS: Universalidade, Integralidade, Equidade · SINAN · Cadeia epidemiológica · Incidência vs. Prevalência · Vigilância epidemiológica',
+          simulado:'Sim 2 (Q1–Q5) · Sim 5 (Q6–Q10) · Sim 9 (Q21–Q30)',
+          meta:'~20 questões de Saúde Pública'
+        }
+      ]
+    },
+    {
+      id:'qua', label:'Quarta-feira', emoji:'🔷',
+      blocos:[
+        {
+          nome:'Endemias — Parte I (Arboviroses)', pri:'Alta',
+          horario:'Manhã — 2h',
+          topicos:'Dengue: Aedes aegypti, NS1, sintomas, transmissão · Zika: arbovirose, microcefalia, complicações · Chikungunya: sintomas diferenciados, artralgia · Diagnóstico laboratorial e notificação',
+          simulado:'Sim 2 (Q6–Q10) · Sim 3 (Q6–Q10) · Sim 4 (Q6–Q10) · Sim 8 (Q1–Q20)',
+          meta:'~30 questões de Dengue/Zika/Chikungunya'
+        },
+        {
+          nome:'Visitas e Fiscalização', pri:'Alta',
+          horario:'Tarde — 1h',
+          topicos:'Protocolo de visita domiciliar · Eliminação de criadouros · LIRAa (Levantamento de Índice Rápido para Aedes aegypti) · BAC (Boletim de Acompanhamento de Campo) · Ciclos de trabalho do ACE',
+          simulado:'Sim 3 (Q1–Q5) · Sim 9 (Q31–Q40)',
+          meta:'~15 questões de Visitas/Fiscalização'
+        }
+      ]
+    },
+    {
+      id:'qui', label:'Quinta-feira', emoji:'🟣',
+      blocos:[
+        {
+          nome:'Endemias — Parte II (Outros Vetores)', pri:'Alta',
+          horario:'Manhã — 2h',
+          topicos:'Malária: Plasmodium spp., Anopheles, formas (falciparum/vivax), tratamento · Leishmaniose: Tegumentar vs. Visceral, vetores e agentes, calazar · Doença de Chagas: Trypanosoma cruzi, barbeiro, fases aguda/crônica · Leptospirose: Leptospira interrogans, síndrome de Weil, transmissão hídrica',
+          simulado:'Sim 8 (Q21–Q60) · Sim 9 (Q41–Q50)',
+          meta:'~40 questões de Malária/Leish/Chagas/Leptospirose'
+        },
+        {
+          nome:'Conhecimentos em Informática', pri:'Média',
+          horario:'Tarde — 1h',
+          topicos:'MS-Windows: atalhos, área de transferência, gerenciador de arquivos · MS-Word: formatação, estilos · MS-Excel: fórmulas básicas (SOMA, MÉDIA, SE), extensões · Internet: navegadores, segurança, e-mail',
+          simulado:'Sim 7 (Q1–Q20) · Sim 9 (Q51–Q60)',
+          meta:'~30 questões de Informática'
+        }
+      ]
+    },
+    {
+      id:'sex', label:'Sexta-feira', emoji:'🟡',
+      blocos:[
+        {
+          nome:'Simulado Completo', pri:'Alta',
+          horario:'Manhã — 2h30',
+          topicos:'Realizar Simulado 9 completo (60 questões — todas as disciplinas) ou Simulado 8 (60 questões — Endemias completo)',
+          simulado:'Sim 8 ou Sim 9 completo',
+          meta:'Simular condição real de prova, cronometrar'
+        },
+        {
+          nome:'Revisão Semanal e Mapa de Erros', pri:'Media',
+          horario:'Tarde — 1h',
+          topicos:'Revisar questões erradas da semana · Identificar disciplinas com menor acerto · Atualizar flashcards dos pontos fracos · Planejar foco da próxima semana',
+          simulado:'Sim 10 (questões comentadas)',
+          meta:'Fechar ciclo semanal com análise de desempenho'
+        }
+      ]
+    }
+  ];
+
+  dias.forEach(dia => {
+    const divDia = document.createElement('div');
+    divDia.className = 'plano-dia';
+
+    const titulo = document.createElement('div');
+    titulo.className = `plano-dia-titulo ${dia.id}`;
+    titulo.innerHTML = `${dia.emoji} ${dia.label}`;
+    divDia.appendChild(titulo);
+
+    dia.blocos.forEach(b => {
+      const bloco = document.createElement('div');
+      bloco.className = 'plano-bloco';
+      bloco.innerHTML = `
+        <div class="plano-bloco-titulo">
+          <span class="plano-bloco-nome">${b.nome}</span>
+          <span class="plano-pri pri-${b.pri.toLowerCase()}">${b.pri}</span>
+        </div>
+        <div class="plano-horario">⏱ ${b.horario}</div>
+        <div class="plano-topicos">${b.topicos}</div>
+        ${b.simulado ? `<div class="plano-simulado">📝 ${b.simulado}</div>` : ''}
+        <div class="plano-meta">🎯 Meta: ${b.meta}</div>
+      `;
+      divDia.appendChild(bloco);
+    });
+
+    c.appendChild(divDia);
+  });
 }
 
 function setSpeed(v, btn){
