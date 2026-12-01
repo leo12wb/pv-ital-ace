@@ -162,6 +162,8 @@ header{background:linear-gradient(135deg,#052e16,#15803d,#16a34a);padding:18px 2
 .audio-btn-op:hover{opacity:1}
 .btn-ex-prox{background:var(--ace-primary);color:#fff}
 .btn-ex-prox:hover{background:var(--ace-secondary)}
+.btn-ex-pular{background:#f59e0b;color:#fff}
+.btn-ex-pular:hover{background:#d97706}
 .btn-ex-voltar{background:var(--border);color:var(--text)}
 .btn-ex-encerrar{background:#dc2626;color:#fff}
 .btn-ex-encerrar:hover{background:#b91c1c}
@@ -273,6 +275,13 @@ header{background:linear-gradient(135deg,#052e16,#15803d,#16a34a);padding:18px 2
 .plano-obs h3{font-size:.88rem;font-weight:700;margin-bottom:8px;color:var(--ace-primary)}
 .plano-obs ul{padding-left:16px;font-size:.82rem;line-height:2;color:var(--text)}
 .plano-meta{font-size:.72rem;color:var(--muted);margin-top:5px}
+.plano-prova-destaque{background:linear-gradient(135deg,#052e16,#15803d);border-radius:var(--radius);padding:20px;margin-bottom:16px;display:flex;flex-direction:column;gap:6px}
+.plano-prova-badge{display:inline-block;background:#fbbf24;color:#451a03;font-size:.65rem;font-weight:800;padding:2px 10px;border-radius:12px;width:fit-content;letter-spacing:.5px;text-transform:uppercase}
+.plano-prova-titulo{font-size:1.05rem;font-weight:700;color:#fff}
+.plano-prova-info{font-size:.78rem;color:#bbf7d0}
+.plano-prova-qs{font-size:.78rem;color:#86efac;font-weight:600}
+.plano-prova-btn{margin-top:8px;padding:10px 20px;background:#fbbf24;color:#451a03;border:none;border-radius:8px;font-weight:700;font-size:.85rem;cursor:pointer;width:fit-content;transition:background .2s}
+.plano-prova-btn:hover{background:#f59e0b}
 </style>
 </head>
 <body>
@@ -401,6 +410,7 @@ header{background:linear-gradient(135deg,#052e16,#15803d,#16a34a);padding:18px 2
             <button class="btn-ex-voltar" onclick="voltarExames()">← Sair</button>
             <button class="btn-ex-encerrar" id="btn-ex-encerrar" onclick="encerrarAntecipado()">⏹ Encerrar</button>
           </div>
+          <button class="btn-ex-pular" id="btn-ex-pular" onclick="pularQuestao()">Pular ↷</button>
           <button class="btn-ex-prox" id="btn-ex-prox" onclick="avancarExame()">Próxima →</button>
         </div>
       </div>
@@ -2028,6 +2038,7 @@ function renderQuestaoExame(){
 
   document.getElementById('ex-exp').classList.remove('show');
   document.getElementById('btn-ex-prox').style.display='none';
+  document.getElementById('btn-ex-pular').style.display='inline-block';
 
   // alternativas
   const ops = document.getElementById('ex-ops');
@@ -2067,6 +2078,7 @@ function responderExame(idx){
   });
   document.getElementById('ex-exp').textContent = q.exp;
   document.getElementById('ex-exp').classList.add('show');
+  document.getElementById('btn-ex-pular').style.display='none';
   document.getElementById('btn-ex-prox').style.display='inline-block';
 }
 
@@ -2081,6 +2093,13 @@ function avancarExame(){
   renderQuestaoExame();
 }
 
+function pularQuestao(){
+  const key = `${exSecAtual}_${exQAtual}`;
+  if(exRespostas[key]!==undefined) return;
+  exRespostas[key]='pulada';
+  avancarExame();
+}
+
 function encerrarAntecipado(){
   const respondidas = Object.keys(exRespostas).length;
   if(respondidas===0){ voltarExames(); return; }
@@ -2089,12 +2108,14 @@ function encerrarAntecipado(){
 
 function finalizarExame(parcial){
   document.getElementById('ex-corpo').style.display='none';
-  let totalExame=0, respondidas=0, certas=0;
+  let totalExame=0, respondidas=0, certas=0, puladas=0;
   exAtual.secoes.forEach((s,si)=>{
     s.qs.forEach((q,qi)=>{
       totalExame++;
       const resp = exRespostas[`${si}_${qi}`];
-      if(resp!==undefined){
+      if(resp==='pulada'){
+        puladas++;
+      } else if(resp!==undefined){
         respondidas++;
         if(resp===q.g) certas++;
       }
@@ -2105,8 +2126,15 @@ function finalizarExame(parcial){
   const pct = base>0 ? Math.round(certas/base*100) : 0;
   document.getElementById('ex-res-label').textContent = `${pct}% de aproveitamento`;
   const parcialEl = document.getElementById('ex-res-parcial');
-  if(parcial && respondidas<totalExame){
-    parcialEl.textContent = `⚠️ Simulado encerrado antecipadamente — ${respondidas} de ${totalExame} questões respondidas`;
+  const msgs = [];
+  if(parcial && (respondidas+puladas)<totalExame){
+    msgs.push(`⚠️ Simulado encerrado antecipadamente — ${respondidas+puladas} de ${totalExame} questões respondidas`);
+  }
+  if(puladas>0){
+    msgs.push(`↷ ${puladas} questão${puladas>1?'ões':''} pulada${puladas>1?'s':''}`);
+  }
+  if(msgs.length>0){
+    parcialEl.innerHTML = msgs.join('<br>');
     parcialEl.style.display='block';
   } else {
     parcialEl.style.display='none';
@@ -2415,8 +2443,8 @@ function renderPlanoEstudo(){
           nome:'Língua Portuguesa', pri:'Alta',
           horario:'Manhã — 1h30',
           topicos:'Pontuação e uso da vírgula · Vozes verbais (ativa/passiva/reflexiva) · Crase · Concordância nominal e verbal · Classes de palavras: substantivo, adjunto adnominal',
-          simulado:'Sim 1 (Q1–Q5) · Sim 4 (Q1–Q5) · Sim 9 (Q1–Q10)',
-          meta:'~20 questões de LP + revisão de flashcards'
+          simulado:'Sim 1 (Q1–Q5) · Sim 4 (Q1–Q5) · Sim 9 (Q1–Q10) · Prova Santa Filomena (Q1–Q10)',
+          meta:'~30 questões de LP + revisão de flashcards'
         },
         {
           nome:'Revisão Rápida do Dia Anterior', pri:'Baixa',
@@ -2434,15 +2462,15 @@ function renderPlanoEstudo(){
           nome:'Matemática', pri:'Alta',
           horario:'Manhã — 1h30',
           topicos:'Regra de três simples e composta · Porcentagem (cálculo de imóveis/dia) · Frações e operações básicas · Proporções · MDC e MMC',
-          simulado:'Sim 1 (Q6–Q10) · Sim 5 (Q1–Q5) · Sim 6 (Q5–Q7) · Sim 9 (Q11–Q20)',
-          meta:'~25 questões de Matemática'
+          simulado:'Sim 1 (Q6–Q10) · Sim 5 (Q1–Q5) · Sim 6 (Q5–Q7) · Sim 9 (Q11–Q20) · Prova Santa Filomena (Q11–Q20)',
+          meta:'~35 questões de Matemática'
         },
         {
           nome:'Saúde Pública e SUS', pri:'Média',
           horario:'Tarde — 1h',
           topicos:'Princípios do SUS: Universalidade, Integralidade, Equidade · SINAN · Cadeia epidemiológica · Incidência vs. Prevalência · Vigilância epidemiológica',
-          simulado:'Sim 2 (Q1–Q5) · Sim 5 (Q6–Q10) · Sim 9 (Q21–Q30)',
-          meta:'~20 questões de Saúde Pública'
+          simulado:'Sim 2 (Q1–Q5) · Sim 5 (Q6–Q10) · Sim 9 (Q21–Q30) · Prova Santa Filomena (Q21–Q30)',
+          meta:'~30 questões de Saúde Pública'
         }
       ]
     },
@@ -2453,15 +2481,15 @@ function renderPlanoEstudo(){
           nome:'Endemias — Parte I (Arboviroses)', pri:'Alta',
           horario:'Manhã — 2h',
           topicos:'Dengue: Aedes aegypti, NS1, sintomas, transmissão · Zika: arbovirose, microcefalia, complicações · Chikungunya: sintomas diferenciados, artralgia · Diagnóstico laboratorial e notificação',
-          simulado:'Sim 2 (Q6–Q10) · Sim 3 (Q6–Q10) · Sim 4 (Q6–Q10) · Sim 8 (Q1–Q20)',
-          meta:'~30 questões de Dengue/Zika/Chikungunya'
+          simulado:'Sim 2 (Q6–Q10) · Sim 3 (Q6–Q10) · Sim 4 (Q6–Q10) · Sim 8 (Q1–Q20) · Prova Santa Filomena (Q31–Q40)',
+          meta:'~35 questões de Dengue/Zika/Chikungunya'
         },
         {
           nome:'Visitas e Fiscalização', pri:'Alta',
           horario:'Tarde — 1h',
           topicos:'Protocolo de visita domiciliar · Eliminação de criadouros · LIRAa (Levantamento de Índice Rápido para Aedes aegypti) · BAC (Boletim de Acompanhamento de Campo) · Ciclos de trabalho do ACE',
-          simulado:'Sim 3 (Q1–Q5) · Sim 9 (Q31–Q40)',
-          meta:'~15 questões de Visitas/Fiscalização'
+          simulado:'Sim 3 (Q1–Q5) · Sim 9 (Q31–Q40) · Prova Santa Filomena (Q46–Q55)',
+          meta:'~25 questões de Visitas/Fiscalização'
         }
       ]
     },
@@ -2472,15 +2500,15 @@ function renderPlanoEstudo(){
           nome:'Endemias — Parte II (Outros Vetores)', pri:'Alta',
           horario:'Manhã — 2h',
           topicos:'Malária: Plasmodium spp., Anopheles, formas (falciparum/vivax), tratamento · Leishmaniose: Tegumentar vs. Visceral, vetores e agentes, calazar · Doença de Chagas: Trypanosoma cruzi, barbeiro, fases aguda/crônica · Leptospirose: Leptospira interrogans, síndrome de Weil, transmissão hídrica',
-          simulado:'Sim 8 (Q21–Q60) · Sim 9 (Q41–Q50)',
-          meta:'~40 questões de Malária/Leish/Chagas/Leptospirose'
+          simulado:'Sim 8 (Q21–Q60) · Sim 9 (Q41–Q50) · Prova Santa Filomena (Q41–Q45)',
+          meta:'~45 questões de Malária/Leish/Chagas/Leptospirose'
         },
         {
           nome:'Conhecimentos em Informática', pri:'Média',
           horario:'Tarde — 1h',
           topicos:'MS-Windows: atalhos, área de transferência, gerenciador de arquivos · MS-Word: formatação, estilos · MS-Excel: fórmulas básicas (SOMA, MÉDIA, SE), extensões · Internet: navegadores, segurança, e-mail',
-          simulado:'Sim 7 (Q1–Q20) · Sim 9 (Q51–Q60)',
-          meta:'~30 questões de Informática'
+          simulado:'Sim 7 (Q1–Q20) · Sim 9 (Q51–Q60) · Prova Santa Filomena (Q56–Q60)',
+          meta:'~35 questões de Informática'
         }
       ]
     },
@@ -2488,11 +2516,18 @@ function renderPlanoEstudo(){
       id:'sex', label:'Sexta-feira', emoji:'🟡',
       blocos:[
         {
-          nome:'Simulado Completo', pri:'Alta',
+          nome:'Prova Real — ACE Santa Filomena', pri:'Alta',
           horario:'Manhã — 2h30',
-          topicos:'Realizar Simulado 9 completo (60 questões — todas as disciplinas) ou Simulado 8 (60 questões — Endemias completo)',
-          simulado:'Sim 8 ou Sim 9 completo',
-          meta:'Simular condição real de prova, cronometrar'
+          topicos:'Prova oficial do município de Santa Filomena/BA (Instituto Ação Bahia · 2025) · 60 questões distribuídas em todas as disciplinas do edital: LP (Q1–10), Matemática (Q11–20), Saúde Pública (Q21–30), Endemias (Q31–45), Visitas (Q46–55), Informática (Q56–60)',
+          simulado:'Prova ACE Santa Filomena — aba Provas',
+          meta:'Simular condição real de concurso · Registrar tempo e acerto por disciplina'
+        },
+        {
+          nome:'Simulado Complementar', pri:'Média',
+          horario:'Tarde — 1h30',
+          topicos:'Reforço nas disciplinas com menor acerto na prova da manhã',
+          simulado:'Sim 8 (Endemias 60Q) · Sim 9 (Completo 60Q)',
+          meta:'Fechar lacunas identificadas na prova real'
         },
         {
           nome:'Revisão Semanal e Mapa de Erros', pri:'Media',
@@ -2532,6 +2567,23 @@ function renderPlanoEstudo(){
 
     c.appendChild(divDia);
   });
+
+  // Card de destaque: Prova ACE Santa Filomena
+  const destaque = document.createElement('div');
+  destaque.className = 'plano-prova-destaque';
+  destaque.innerHTML = `
+    <div class="plano-prova-badge">Prova Oficial</div>
+    <div class="plano-prova-titulo">Prova ACE Santa Filomena</div>
+    <div class="plano-prova-info">Instituto Ação Bahia · 2025 · Agente de Combate às Endemias – Santa Filomena/BA</div>
+    <div class="plano-prova-qs">60 questões · LP · Matemática · Saúde Pública · Endemias · Visitas · Informática</div>
+    <button class="plano-prova-btn" onclick="irParaProvas()">📋 Ir para a Prova</button>
+  `;
+  document.getElementById('sec-plano').insertBefore(destaque, document.querySelector('.plano-legenda'));
+}
+
+function irParaProvas(){
+  const tab = Array.from(document.querySelectorAll('.tab')).find(t=>t.textContent.includes('Provas'));
+  if(tab) mudarTab('provas', tab);
 }
 
 function setSpeed(v, btn){
