@@ -282,6 +282,11 @@ header{background:linear-gradient(135deg,#052e16,#15803d,#16a34a);padding:18px 2
 .plano-prova-qs{font-size:.78rem;color:#86efac;font-weight:600}
 .plano-prova-btn{margin-top:8px;padding:10px 20px;background:#fbbf24;color:#451a03;border:none;border-radius:8px;font-weight:700;font-size:.85rem;cursor:pointer;width:fit-content;transition:background .2s}
 .plano-prova-btn:hover{background:#f59e0b}
+/* SELETOR DE SEMANA */
+.semana-tabs{display:flex;gap:8px;margin-bottom:16px}
+.semana-tab{padding:8px 20px;border-radius:8px;border:2px solid var(--ace-primary);background:transparent;color:var(--ace-primary);font-weight:700;font-size:.85rem;cursor:pointer;transition:all .2s}
+.semana-tab.ativo{background:var(--ace-primary);color:#fff}
+.semana-tab:hover:not(.ativo){background:#dcfce7}
 </style>
 </head>
 <body>
@@ -451,7 +456,12 @@ header{background:linear-gradient(135deg,#052e16,#15803d,#16a34a);padding:18px 2
   <div id="sec-plano" class="secao">
     <div class="plano-header">
       <h2>📅 Plano de Estudo — Segunda a Sexta</h2>
-      <p>Baseado nos 10 simulados disponíveis (220 questões no total), distribuídas em 6 disciplinas.</p>
+      <p>Distribuição semanal dos simulados e conteúdos por disciplina.</p>
+    </div>
+
+    <div class="semana-tabs">
+      <button class="semana-tab ativo" onclick="trocarSemana(1,this)">Semana 1</button>
+      <button class="semana-tab" onclick="trocarSemana(2,this)">Semana 2</button>
     </div>
 
     <div class="plano-semana" id="plano-semana"></div>
@@ -2430,115 +2440,262 @@ function mudarTab(id,el){
   if(id==='plano') renderPlanoEstudo();
 }
 
-function renderPlanoEstudo(){
-  const c = document.getElementById('plano-semana');
-  if(c.dataset.rendered) return;
-  c.dataset.rendered = '1';
+let _semanaAtiva = 1;
 
-  const dias = [
-    {
-      id:'seg', label:'Segunda-feira', emoji:'🟢',
-      blocos:[
-        {
-          nome:'Língua Portuguesa', pri:'Alta',
-          horario:'Manhã — 1h30',
-          topicos:'Pontuação e uso da vírgula · Vozes verbais (ativa/passiva/reflexiva) · Crase · Concordância nominal e verbal · Classes de palavras: substantivo, adjunto adnominal',
-          simulado:'Sim 1 (Q1–Q5) · Sim 4 (Q1–Q5) · Sim 9 (Q1–Q10) · Prova Santa Filomena (Q1–Q10)',
-          meta:'~30 questões de LP + revisão de flashcards'
-        },
-        {
-          nome:'Revisão Rápida do Dia Anterior', pri:'Baixa',
-          horario:'Noite — 20min',
-          topicos:'Rever erros do quiz de LP · Anotar dúvidas no caderno',
-          simulado:'',
-          meta:'Fechar o ciclo de aprendizagem'
-        }
-      ]
-    },
-    {
-      id:'ter', label:'Terça-feira', emoji:'🔵',
-      blocos:[
-        {
-          nome:'Matemática', pri:'Alta',
-          horario:'Manhã — 1h30',
-          topicos:'Regra de três simples e composta · Porcentagem (cálculo de imóveis/dia) · Frações e operações básicas · Proporções · MDC e MMC',
-          simulado:'Sim 1 (Q6–Q10) · Sim 5 (Q1–Q5) · Sim 6 (Q5–Q7) · Sim 9 (Q11–Q20) · Prova Santa Filomena (Q11–Q20)',
-          meta:'~35 questões de Matemática'
-        },
-        {
-          nome:'Saúde Pública e SUS', pri:'Média',
-          horario:'Tarde — 1h',
-          topicos:'Princípios do SUS: Universalidade, Integralidade, Equidade · SINAN · Cadeia epidemiológica · Incidência vs. Prevalência · Vigilância epidemiológica',
-          simulado:'Sim 2 (Q1–Q5) · Sim 5 (Q6–Q10) · Sim 9 (Q21–Q30) · Prova Santa Filomena (Q21–Q30)',
-          meta:'~30 questões de Saúde Pública'
-        }
-      ]
-    },
-    {
-      id:'qua', label:'Quarta-feira', emoji:'🔷',
-      blocos:[
-        {
-          nome:'Endemias — Parte I (Arboviroses)', pri:'Alta',
-          horario:'Manhã — 2h',
-          topicos:'Dengue: Aedes aegypti, NS1, sintomas, transmissão · Zika: arbovirose, microcefalia, complicações · Chikungunya: sintomas diferenciados, artralgia · Diagnóstico laboratorial e notificação',
-          simulado:'Sim 2 (Q6–Q10) · Sim 3 (Q6–Q10) · Sim 4 (Q6–Q10) · Sim 8 (Q1–Q20) · Prova Santa Filomena (Q31–Q40)',
-          meta:'~35 questões de Dengue/Zika/Chikungunya'
-        },
-        {
-          nome:'Visitas e Fiscalização', pri:'Alta',
-          horario:'Tarde — 1h',
-          topicos:'Protocolo de visita domiciliar · Eliminação de criadouros · LIRAa (Levantamento de Índice Rápido para Aedes aegypti) · BAC (Boletim de Acompanhamento de Campo) · Ciclos de trabalho do ACE',
-          simulado:'Sim 3 (Q1–Q5) · Sim 9 (Q31–Q40) · Prova Santa Filomena (Q46–Q55)',
-          meta:'~25 questões de Visitas/Fiscalização'
-        }
-      ]
-    },
-    {
-      id:'qui', label:'Quinta-feira', emoji:'🟣',
-      blocos:[
-        {
-          nome:'Endemias — Parte II (Outros Vetores)', pri:'Alta',
-          horario:'Manhã — 2h',
-          topicos:'Malária: Plasmodium spp., Anopheles, formas (falciparum/vivax), tratamento · Leishmaniose: Tegumentar vs. Visceral, vetores e agentes, calazar · Doença de Chagas: Trypanosoma cruzi, barbeiro, fases aguda/crônica · Leptospirose: Leptospira interrogans, síndrome de Weil, transmissão hídrica',
-          simulado:'Sim 8 (Q21–Q60) · Sim 9 (Q41–Q50) · Prova Santa Filomena (Q41–Q45)',
-          meta:'~45 questões de Malária/Leish/Chagas/Leptospirose'
-        },
-        {
-          nome:'Conhecimentos em Informática', pri:'Média',
-          horario:'Tarde — 1h',
-          topicos:'MS-Windows: atalhos, área de transferência, gerenciador de arquivos · MS-Word: formatação, estilos · MS-Excel: fórmulas básicas (SOMA, MÉDIA, SE), extensões · Internet: navegadores, segurança, e-mail',
-          simulado:'Sim 7 (Q1–Q20) · Sim 9 (Q51–Q60) · Prova Santa Filomena (Q56–Q60)',
-          meta:'~35 questões de Informática'
-        }
-      ]
-    },
-    {
-      id:'sex', label:'Sexta-feira', emoji:'🟡',
-      blocos:[
-        {
-          nome:'Prova Real — ACE Santa Filomena', pri:'Alta',
-          horario:'Manhã — 2h30',
-          topicos:'Prova oficial do município de Santa Filomena/BA (Instituto Ação Bahia · 2025) · 60 questões distribuídas em todas as disciplinas do edital: LP (Q1–10), Matemática (Q11–20), Saúde Pública (Q21–30), Endemias (Q31–45), Visitas (Q46–55), Informática (Q56–60)',
-          simulado:'Prova ACE Santa Filomena — aba Provas',
-          meta:'Simular condição real de concurso · Registrar tempo e acerto por disciplina'
-        },
-        {
-          nome:'Simulado Complementar', pri:'Média',
-          horario:'Tarde — 1h30',
-          topicos:'Reforço nas disciplinas com menor acerto na prova da manhã',
-          simulado:'Sim 8 (Endemias 60Q) · Sim 9 (Completo 60Q)',
-          meta:'Fechar lacunas identificadas na prova real'
-        },
-        {
-          nome:'Revisão Semanal e Mapa de Erros', pri:'Media',
-          horario:'Tarde — 1h',
-          topicos:'Revisar questões erradas da semana · Identificar disciplinas com menor acerto · Atualizar flashcards dos pontos fracos · Planejar foco da próxima semana',
-          simulado:'Sim 10 (questões comentadas)',
-          meta:'Fechar ciclo semanal com análise de desempenho'
-        }
-      ]
-    }
-  ];
+const _semana1Dias = [
+  {
+    id:'seg', label:'Segunda-feira', emoji:'🟢',
+    blocos:[
+      {
+        nome:'Língua Portuguesa', pri:'Alta',
+        horario:'Manhã — 1h30',
+        topicos:'Pontuação e uso da vírgula · Vozes verbais (ativa/passiva/reflexiva) · Crase · Concordância nominal e verbal · Classes de palavras: substantivo, adjunto adnominal',
+        simulado:'Sim 1 (Q1–Q5) · Sim 4 (Q1–Q5) · Sim 9 (Q1–Q10) · Prova Santa Filomena (Q1–Q10)',
+        meta:'~30 questões de LP + revisão de flashcards'
+      },
+      {
+        nome:'Revisão Rápida do Dia Anterior', pri:'Baixa',
+        horario:'Noite — 20min',
+        topicos:'Rever erros do quiz de LP · Anotar dúvidas no caderno',
+        simulado:'',
+        meta:'Fechar o ciclo de aprendizagem'
+      }
+    ]
+  },
+  {
+    id:'ter', label:'Terça-feira', emoji:'🔵',
+    blocos:[
+      {
+        nome:'Matemática', pri:'Alta',
+        horario:'Manhã — 1h30',
+        topicos:'Regra de três simples e composta · Porcentagem (cálculo de imóveis/dia) · Frações e operações básicas · Proporções · MDC e MMC',
+        simulado:'Sim 1 (Q6–Q10) · Sim 5 (Q1–Q5) · Sim 6 (Q5–Q7) · Sim 9 (Q11–Q20) · Prova Santa Filomena (Q11–Q20)',
+        meta:'~35 questões de Matemática'
+      },
+      {
+        nome:'Saúde Pública e SUS', pri:'Média',
+        horario:'Tarde — 1h',
+        topicos:'Princípios do SUS: Universalidade, Integralidade, Equidade · SINAN · Cadeia epidemiológica · Incidência vs. Prevalência · Vigilância epidemiológica',
+        simulado:'Sim 2 (Q1–Q5) · Sim 5 (Q6–Q10) · Sim 9 (Q21–Q30) · Prova Santa Filomena (Q21–Q30)',
+        meta:'~30 questões de Saúde Pública'
+      }
+    ]
+  },
+  {
+    id:'qua', label:'Quarta-feira', emoji:'🔷',
+    blocos:[
+      {
+        nome:'Endemias — Parte I (Arboviroses)', pri:'Alta',
+        horario:'Manhã — 2h',
+        topicos:'Dengue: Aedes aegypti, NS1, sintomas, transmissão · Zika: arbovirose, microcefalia, complicações · Chikungunya: sintomas diferenciados, artralgia · Diagnóstico laboratorial e notificação',
+        simulado:'Sim 2 (Q6–Q10) · Sim 3 (Q6–Q10) · Sim 4 (Q6–Q10) · Sim 8 (Q1–Q20) · Prova Santa Filomena (Q31–Q40)',
+        meta:'~35 questões de Dengue/Zika/Chikungunya'
+      },
+      {
+        nome:'Visitas e Fiscalização', pri:'Alta',
+        horario:'Tarde — 1h',
+        topicos:'Protocolo de visita domiciliar · Eliminação de criadouros · LIRAa (Levantamento de Índice Rápido para Aedes aegypti) · BAC (Boletim de Acompanhamento de Campo) · Ciclos de trabalho do ACE',
+        simulado:'Sim 3 (Q1–Q5) · Sim 9 (Q31–Q40) · Prova Santa Filomena (Q46–Q55)',
+        meta:'~25 questões de Visitas/Fiscalização'
+      }
+    ]
+  },
+  {
+    id:'qui', label:'Quinta-feira', emoji:'🟣',
+    blocos:[
+      {
+        nome:'Endemias — Parte II (Outros Vetores)', pri:'Alta',
+        horario:'Manhã — 2h',
+        topicos:'Malária: Plasmodium spp., Anopheles, formas (falciparum/vivax), tratamento · Leishmaniose: Tegumentar vs. Visceral, vetores e agentes, calazar · Doença de Chagas: Trypanosoma cruzi, barbeiro, fases aguda/crônica · Leptospirose: Leptospira interrogans, síndrome de Weil, transmissão hídrica',
+        simulado:'Sim 8 (Q21–Q60) · Sim 9 (Q41–Q50) · Prova Santa Filomena (Q41–Q45)',
+        meta:'~45 questões de Malária/Leish/Chagas/Leptospirose'
+      },
+      {
+        nome:'Conhecimentos em Informática', pri:'Média',
+        horario:'Tarde — 1h',
+        topicos:'MS-Windows: atalhos, área de transferência, gerenciador de arquivos · MS-Word: formatação, estilos · MS-Excel: fórmulas básicas (SOMA, MÉDIA, SE), extensões · Internet: navegadores, segurança, e-mail',
+        simulado:'Sim 7 (Q1–Q20) · Sim 9 (Q51–Q60) · Prova Santa Filomena (Q56–Q60)',
+        meta:'~35 questões de Informática'
+      }
+    ]
+  },
+  {
+    id:'sex', label:'Sexta-feira', emoji:'🟡',
+    blocos:[
+      {
+        nome:'Prova Real — ACE Santa Filomena', pri:'Alta',
+        horario:'Manhã — 2h30',
+        topicos:'Prova oficial do município de Santa Filomena/BA (Instituto Ação Bahia · 2025) · 60 questões distribuídas em todas as disciplinas do edital: LP (Q1–10), Matemática (Q11–20), Saúde Pública (Q21–30), Endemias (Q31–45), Visitas (Q46–55), Informática (Q56–60)',
+        simulado:'Prova ACE Santa Filomena — aba Provas',
+        meta:'Simular condição real de concurso · Registrar tempo e acerto por disciplina'
+      },
+      {
+        nome:'Simulado Complementar', pri:'Média',
+        horario:'Tarde — 1h30',
+        topicos:'Reforço nas disciplinas com menor acerto na prova da manhã',
+        simulado:'Sim 8 (Endemias 60Q) · Sim 9 (Completo 60Q)',
+        meta:'Fechar lacunas identificadas na prova real'
+      },
+      {
+        nome:'Revisão Semanal e Mapa de Erros', pri:'Media',
+        horario:'Tarde — 1h',
+        topicos:'Revisar questões erradas da semana · Identificar disciplinas com menor acerto · Atualizar flashcards dos pontos fracos · Planejar foco da próxima semana',
+        simulado:'Sim 10 (questões comentadas)',
+        meta:'Fechar ciclo semanal com análise de desempenho'
+      }
+    ]
+  }
+];
+
+const _semana2Dias = [
+  {
+    id:'seg', label:'Segunda-feira', emoji:'🟢',
+    blocos:[
+      {
+        nome:'aceEstuda – Questões Comentadas', pri:'Alta',
+        horario:'Manhã — 1h30',
+        topicos:'Revisão geral com questões comentadas: febre amarela, leptospirose, zoonoses, legislação ACE, LIRAa, vigilância epidemiológica · Piso salarial dos ACE (EC 120/2022) · Ciclo de vida do Aedes aegypti · Controle mecânico do vetor · Questões estilo VUNESP',
+        simulado:'aceEstuda – Questões Comentadas (sim10)',
+        meta:'Revisão diagnóstica ampla para mapear lacunas da Semana 1'
+      },
+      {
+        nome:'aceEstuda 2 – Questões Comentadas', pri:'Alta',
+        horario:'Tarde — 1h30',
+        topicos:'Chikungunya vs Dengue: diferença clínica · Princípios do SUS: equidade · CF/88 Art. 199 §2º · Exigência de residência ACS vs ACE · Acidente ofídico: classificação botrópica · Leishmaniose visceral · Classificação dos simulados da plataforma',
+        simulado:'aceEstuda 2 – Questões Comentadas (sim-ac2)',
+        meta:'Reforçar temas cobrados com frequência em questões aceEstuda'
+      },
+      {
+        nome:'Matemática Básica — Ação Bahia', pri:'Alta',
+        horario:'Noite — 1h',
+        topicos:'Operações fundamentais e potenciação · Regra de três simples e composta · Porcentagem aplicada ao cotidiano do ACE (cálculo de cobertura de imóveis, índices de infestação) · Situações-problema com razão e proporção',
+        simulado:'Matemática Básica - Ação Bahia (sim-mat1)',
+        meta:'Dominar os tipos de questões matemáticas mais cobrados no edital'
+      }
+    ]
+  },
+  {
+    id:'ter', label:'Terça-feira', emoji:'🔵',
+    blocos:[
+      {
+        nome:'aceEstuda 3 – Questões Comentadas', pri:'Alta',
+        horario:'Manhã — 1h30',
+        topicos:'Questões comentadas: legislação ACE, endemias, saúde pública, língua portuguesa e matemática · Revisão dos erros comuns identificados na plataforma · Foco em questões de múltipla escolha com distratores elaborados',
+        simulado:'aceEstuda 3 – Questões Comentadas (sim-ac3)',
+        meta:'Avançar na resolução comentada e identificar padrões de erro'
+      },
+      {
+        nome:'Língua Portuguesa — Porquês', pri:'Alta',
+        horario:'Manhã — 1h',
+        topicos:'Uso correto de "por que", "porque", "por quê" e "porquê" · Regras de emprego em cada contexto: interrogativa, causal/explicativa, substantivo · Exercícios de reconhecimento e substituição · Questões de bancas anteriores sobre o tema',
+        simulado:'Porques - Ação Bahia (sim-porques1)',
+        meta:'Acertar 100% das questões sobre porquês em prova'
+      },
+      {
+        nome:'Figuras de Linguagem e Acentuação — Ação Bahia', pri:'Alta',
+        horario:'Tarde — 1h30',
+        topicos:'Figuras de linguagem: metáfora, metonímia, comparação, hipérbole, eufemismo, ironia, antítese, gradação, personificação · Acentuação gráfica: regras do novo acordo ortográfico · Oxítonas, paroxítonas, proparoxítonas · Hiato, ditongo e tritongo · Prática com textos e questões',
+        simulado:'Figuras de Linguagem e Acentuação - Ação Bahia (sim-figuras1)',
+        meta:'Fixar figuras de linguagem e regras de acentuação para Língua Portuguesa'
+      }
+    ]
+  },
+  {
+    id:'qua', label:'Quarta-feira', emoji:'🔷',
+    blocos:[
+      {
+        nome:'aceEstuda 4 – Questões Comentadas', pri:'Alta',
+        horario:'Manhã — 1h30',
+        topicos:'Questões comentadas aceEstuda 4: revisão integrada das disciplinas do edital · Comparação de alternativas e técnicas de eliminação · Foco em questões de Endemias, SUS e Legislação ACE mais cobradas nas provas recentes',
+        simulado:'aceEstuda 4 – Questões Comentadas (sim-ac4)',
+        meta:'Consolidar aprendizagem com mais questões comentadas da plataforma'
+      },
+      {
+        nome:'Saúde Pública — Lei 8.080/1990 (SUS)', pri:'Alta',
+        horario:'Manhã — 1h',
+        topicos:'Lei 8.080/1990: disposições gerais, princípios doutrinários e organizativos · Competências da União, estados e municípios (arts. 15, 16, 17, 18) · Planejamento ascendente do SUS · Vigilância epidemiológica (Art. 6º, §2º) · Conselho e Conferência de Saúde (Lei 8.142/90)',
+        simulado:'Lei 8.080/1990 – SUS - Ação Bahia (sim-lei8080)',
+        meta:'Conhecer a lei na íntegra e acertar questões literais e interpretativas'
+      },
+      {
+        nome:'Legislação do ACE — Lei 11.350 e Portarias', pri:'Alta',
+        horario:'Tarde — 1h30',
+        topicos:'Lei 11.350/2006: vínculo, contratação, atribuições e benefícios do ACE · Diferença entre ACE e ACS (exigência de residência) · Portaria GM/MS 1.007/2010: atividades do ACE · Portaria GM/MS 1.635/2012: regulação do ACE no SUS · Pontos mais cobrados: atribuições, supervisão, municípios',
+        simulado:'Lei 11.350/2006, Portaria 1.007/2010 e Portaria 1.635/2012 – ACE (sim-lei11350)',
+        meta:'Dominar a base legal da profissão de ACE'
+      }
+    ]
+  },
+  {
+    id:'qui', label:'Quinta-feira', emoji:'🟣',
+    blocos:[
+      {
+        nome:'ACE Visita Domiciliar — aceEstuda', pri:'Alta',
+        horario:'Manhã — 1h30',
+        topicos:'Protocolo completo de visita domiciliar do ACE · Roteiro de inspeção: área interna, externa, quintal e caixa d\'água · Tipos de imóveis: residencial, comercial, terreno baldio · Boletim de Acompanhamento de Campo (BAC) · Imóveis fechados, recusas e pendências · Estratificação de risco por quarteirão · Ciclos de trabalho ACE',
+        simulado:'ACE Visita Domiciliar – aceEstuda (sim-visita1)',
+        meta:'Dominar procedimentos de visita domiciliar para questões práticas do edital'
+      },
+      {
+        nome:'Endemias — Dengue e Aedes aegypti (Aprofundamento)', pri:'Alta',
+        horario:'Manhã — 1h',
+        topicos:'Ciclo de vida do Aedes aegypti: ovo, larva, pupa, adulto · Comportamento: horário de atividade, raio de voo, oviposição · Tipos de criadouros: naturais e artificiais · Controle vetorial: larvicida, adulticida, eliminação mecânica · Dengue: sorotipo, NS1, dengue grave · LIRAa: índices satisfatório/alerta/risco (< 1%, 1–3,9%, ≥ 4%)',
+        simulado:'Dengue e Mosquito Aedes aegypti - Ação Bahia (sim-dengue1)',
+        meta:'Aprofundar o vetor e a doença mais cobrados no edital'
+      },
+      {
+        nome:'IBADE — Questões (Bloco 1)', pri:'Alta',
+        horario:'Tarde — 1h30',
+        topicos:'Questões de provas do IBADE para cargos de ACE e Agente de Saúde · Padrão de redação das questões IBADE · Disciplinas mais exploradas: LP, Matemática e Endemias · Análise dos distratores mais usados pela banca · Estratégia de eliminação de alternativas',
+        simulado:'IBADE questões - 1 (sim-ibade-q1)',
+        meta:'Adaptar-se ao estilo de questões do IBADE antes da prova'
+      }
+    ]
+  },
+  {
+    id:'sex', label:'Sexta-feira', emoji:'🟡',
+    blocos:[
+      {
+        nome:'Simulado T — Completo (Prova Integrada)', pri:'Alta',
+        horario:'Manhã — 2h30',
+        topicos:'Simulado completo com questões de todas as disciplinas · Aplicar em condição de prova real: sem pausas, cronometrado · Cobrir: LP, Matemática, Saúde Pública/SUS, Legislação ACE, Endemias, Dengue, Visitas Domiciliares · Registrar início e término por bloco',
+        simulado:'Simulado T - completo (sim-t1)',
+        meta:'Avaliar desempenho global após todos os estudos focados da semana'
+      },
+      {
+        nome:'Revisão e Análise do Simulado T', pri:'Média',
+        horario:'Tarde — 1h30',
+        topicos:'Corrigir questão a questão do Simulado T · Identificar padrão de erros: disciplina, tipo de questão, distrator · Reler os tópicos correspondentes às questões erradas · Registrar dúvidas remanescentes para a próxima semana',
+        simulado:'',
+        meta:'Transformar os erros do Simulado T em aprendizagem consolidada'
+      },
+      {
+        nome:'Revisão Semanal e Planejamento', pri:'Baixa',
+        horario:'Noite — 30min',
+        topicos:'Comparar desempenho da Semana 1 com a Semana 2 · Identificar evolução por disciplina · Ajustar os pontos fracos para a próxima semana',
+        simulado:'',
+        meta:'Fechar o ciclo da Semana 2 com visão crítica do progresso'
+      }
+    ]
+  }
+];
+
+function renderPlanoEstudo(){
+  _renderSemana(_semanaAtiva);
+}
+
+function trocarSemana(n, btn){
+  _semanaAtiva = n;
+  document.querySelectorAll('.semana-tab').forEach(t=>t.classList.remove('ativo'));
+  btn.classList.add('ativo');
+  _renderSemana(n);
+}
+
+function _renderSemana(n){
+  const c = document.getElementById('plano-semana');
+  c.innerHTML = '';
+
+  const dias = n === 1 ? _semana1Dias : _semana2Dias;
 
   dias.forEach(dia => {
     const divDia = document.createElement('div');
@@ -2568,16 +2725,31 @@ function renderPlanoEstudo(){
     c.appendChild(divDia);
   });
 
-  // Card de destaque: Prova ACE Santa Filomena
+  // Card de destaque varia por semana
+  const destaqueAntigo = document.querySelector('.plano-prova-destaque');
+  if(destaqueAntigo) destaqueAntigo.remove();
+
   const destaque = document.createElement('div');
   destaque.className = 'plano-prova-destaque';
-  destaque.innerHTML = `
-    <div class="plano-prova-badge">Prova Oficial</div>
-    <div class="plano-prova-titulo">Prova ACE Santa Filomena</div>
-    <div class="plano-prova-info">Instituto Ação Bahia · 2025 · Agente de Combate às Endemias – Santa Filomena/BA</div>
-    <div class="plano-prova-qs">60 questões · LP · Matemática · Saúde Pública · Endemias · Visitas · Informática</div>
-    <button class="plano-prova-btn" onclick="irParaProvas()">📋 Ir para a Prova</button>
-  `;
+
+  if(n === 1){
+    destaque.innerHTML = `
+      <div class="plano-prova-badge">Prova Oficial</div>
+      <div class="plano-prova-titulo">Prova ACE Santa Filomena</div>
+      <div class="plano-prova-info">Instituto Ação Bahia · 2025 · Agente de Combate às Endemias – Santa Filomena/BA</div>
+      <div class="plano-prova-qs">60 questões · LP · Matemática · Saúde Pública · Endemias · Visitas · Informática</div>
+      <button class="plano-prova-btn" onclick="irParaProvas()">📋 Ir para a Prova</button>
+    `;
+  } else {
+    destaque.innerHTML = `
+      <div class="plano-prova-badge">Simulado Integrador</div>
+      <div class="plano-prova-titulo">Simulado T — Completo</div>
+      <div class="plano-prova-info">Simulado integrador da Semana 2 · Todas as disciplinas do edital</div>
+      <div class="plano-prova-qs">Sexta-feira · LP · Matemática · SUS · Legislação ACE · Endemias · Dengue</div>
+      <button class="plano-prova-btn" onclick="mudarTab('simulados', document.querySelector('.tab:nth-child(5)'))">📝 Ir para Simulados</button>
+    `;
+  }
+
   document.getElementById('sec-plano').insertBefore(destaque, document.querySelector('.plano-legenda'));
 }
 
