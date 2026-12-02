@@ -287,6 +287,17 @@ header{background:linear-gradient(135deg,#052e16,#15803d,#16a34a);padding:18px 2
 .semana-tab{padding:8px 20px;border-radius:8px;border:2px solid var(--ace-primary);background:transparent;color:var(--ace-primary);font-weight:700;font-size:.85rem;cursor:pointer;transition:all .2s}
 .semana-tab.ativo{background:var(--ace-primary);color:#fff}
 .semana-tab:hover:not(.ativo){background:#dcfce7}
+/* MINI SIMULADOS */
+.mini-lista{display:grid;gap:10px}
+.mini-card{background:var(--card);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-left:5px solid var(--ace-primary)}
+.mini-card .mini-info h3{font-size:.88rem;font-weight:700;margin-bottom:3px}
+.mini-card .mini-info p{font-size:.74rem;color:var(--muted)}
+.badge-prio{display:inline-block;font-size:.65rem;font-weight:700;padding:2px 8px;border-radius:20px;margin-top:5px}
+.badge-prio-muitoalta{background:#dc2626;color:#fff}
+.badge-prio-alta{background:#d97706;color:#fff}
+.mini-ativo{display:none}.mini-ativo.show{display:block}
+.mini-progresso{background:var(--border);border-radius:4px;height:6px;margin-bottom:14px;overflow:hidden}
+.mini-prog-bar{background:var(--ace-primary);height:100%;transition:width .3s}
 </style>
 </head>
 <body>
@@ -320,6 +331,7 @@ header{background:linear-gradient(135deg,#052e16,#15803d,#16a34a);padding:18px 2
     <div class="tab" onclick="mudarTab('provas',this)">📋 Provas</div>
     <div class="tab" onclick="mudarTab('relatorio',this)">📊 Relatório</div>
     <div class="tab" onclick="mudarTab('plano',this)">📅 Plano de Estudo</div>
+    <div class="tab" onclick="mudarTab('mini',this)">🎯 Mini Simulados</div>
   </div>
 </div>
 
@@ -484,6 +496,37 @@ header{background:linear-gradient(135deg,#052e16,#15803d,#16a34a);padding:18px 2
         <li>Registre seus erros no mapa mental para retomar na revisão da sexta.</li>
         <li>Priorize Endemias e Conhecimentos Específicos — maior peso no edital.</li>
       </ul>
+    </div>
+  </div>
+
+  <!-- MINI SIMULADOS -->
+  <div id="sec-mini" class="secao">
+    <div id="mini-lista" class="mini-lista"></div>
+    <div id="mini-ativo" class="mini-ativo">
+      <div class="ex-header">
+        <h2 id="mini-titulo"></h2>
+        <p id="mini-subtitulo"></p>
+      </div>
+      <div id="mini-corpo">
+        <div class="mini-progresso"><div class="mini-prog-bar" id="mini-prog-bar"></div></div>
+        <div class="ex-secao-label" id="mini-sec-label"></div>
+        <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:14px">
+          <div class="ex-pergunta" id="mini-pergunta" style="margin-bottom:0;flex:1"></div>
+          <button onclick="falarMini()" title="Ouvir" style="flex-shrink:0;background:var(--ace-primary);border:none;color:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:.85rem;margin-top:2px">🔊</button>
+        </div>
+        <div class="ex-ops" id="mini-ops"></div>
+        <div class="ex-explicacao" id="mini-exp"></div>
+        <div class="ex-nav">
+          <button class="btn-ex-voltar" onclick="voltarMini()">← Sair</button>
+          <button class="btn-ex-prox" id="btn-mini-prox" onclick="avancarMini()" style="display:none">Próxima →</button>
+        </div>
+      </div>
+      <div class="ex-resultado" id="mini-resultado">
+        <div class="ex-res-num" id="mini-res-num"></div>
+        <div class="ex-res-label" id="mini-res-label"></div>
+        <div id="mini-res-revisao" style="text-align:left;margin-top:16px;max-height:400px;overflow-y:auto"></div>
+        <button onclick="voltarMini()" style="margin-top:16px;padding:10px 24px;border-radius:8px;border:none;background:var(--ace-primary);color:#fff;font-weight:600;cursor:pointer">Voltar</button>
+      </div>
     </div>
   </div>
 
@@ -2438,6 +2481,7 @@ function mudarTab(id,el){
   if(id==='relatorio') mostrarRelatorio();
   if(id==='provas'){ voltarProvas(); }
   if(id==='plano') renderPlanoEstudo();
+  if(id==='mini') renderMiniList();
 }
 
 let _semanaAtiva = 1;
@@ -2756,6 +2800,274 @@ function _renderSemana(n){
 function irParaProvas(){
   const tab = Array.from(document.querySelectorAll('.tab')).find(t=>t.textContent.includes('Provas'));
   if(tab) mudarTab('provas', tab);
+}
+
+// ===================== MINI SIMULADOS ACE =====================
+const MINI_DATA = [
+  {
+    id:'ms1', titulo:'Mini 1 — Dengue e Aedes aegypti', prio:'MUITO ALTA',
+    subtitulo:'Ciclo de vida · Criadouros · LIRAa · Controle vetorial · Dengue grave',
+    qs:[
+      {q:'O Aedes aegypti possui hábitos de picada preferencialmente:',ops:['Noturnos, em ambientes externos','Diurnos, nos períodos da manhã e final da tarde','Noturnos, em ambientes internos','Exclusivamente ao amanhecer'],g:1,exp:'O Aedes aegypti é um mosquito de hábito diurno, com maior atividade nas primeiras horas da manhã e no final da tarde, diferindo do Anopheles (noturno).'},
+      {q:'O ovo do Aedes aegypti é capaz de resistir à dessecação por até:',ops:['24 horas','7 dias','1 ano','5 anos'],g:2,exp:'Os ovos do Aedes aegypti possuem alto poder de resistência e podem permanecer viáveis por até 1 ano em ambientes secos, dificultando o controle mecânico.'},
+      {q:'O único estágio do ciclo de vida do Aedes aegypti que ocorre na água é:',ops:['Apenas o ovo','Larva e pupa','Larva, pupa e ovo','Adulto e ovo'],g:1,exp:'O ovo é depositado acima do nível da água. A larva e a pupa são aquáticas. O adulto é terrestre/aéreo.'},
+      {q:'O Índice de Infestação Predial (IIP) do LIRAa indica risco quando está em qual faixa?',ops:['Abaixo de 1%','Entre 1% e 3,9%','Igual ou acima de 4%','Acima de 10%'],g:2,exp:'LIRAa: satisfatório < 1%; alerta: 1% a 3,9%; risco: ≥ 4%. O IIP ≥ 4% indica situação de risco epidemiológico para surto de dengue.'},
+      {q:'Entre os criadouros mais frequentes do Aedes aegypti no ambiente doméstico estão:',ops:['Piscinas de uso regular e rios','Caixas d\'água sem tampa, pneus e vasos de planta com prato','Apenas valas e córregos','Tanques de peixes com aeração'],g:1,exp:'Criadouros artificiais predominam: depósitos de água (caixas, tonéis), descartáveis (pneus, garrafas), naturais domésticos (pratos de vasos). Pneus são o principal criadouro problemático por acumular água da chuva.'},
+      {q:'A dengue hemorrágica (dengue grave) está associada principalmente a:',ops:['Primeira infecção por qualquer sorotipo','Reinfecção por sorotipo diferente do anterior (resposta imune heteróloga)','Infecção pelo sorotipo DENV-5','Apenas crianças menores de 2 anos'],g:1,exp:'A dengue grave ocorre principalmente em reinfecções por sorotipo diferente: anticorpos do primeiro episódio facilitam a entrada viral (ADE — enhancing antibody), amplificando a viremia.'},
+      {q:'O período de incubação extrínseco do vírus da dengue no mosquito é de aproximadamente:',ops:['1 a 2 dias','8 a 12 dias','20 a 30 dias','3 meses'],g:1,exp:'O período extrínseco (no vetor) é de 8 a 12 dias. Após esse período, o mosquito pode transmitir o vírus ao picar outra pessoa e permanece transmissor pelo resto da vida.'},
+      {q:'O controle mecânico do vetor da dengue consiste em:',ops:['Aplicação de inseticida adulticida','Eliminação, cobertura ou substituição de criadouros potenciais','Uso de larvicida químico nos depósitos','Fumacê nas ruas'],g:1,exp:'Controle mecânico = ação física de eliminar criadouros: tampar caixas d\'água, inverter pneus, descartar latas, etc. É o método mais eficaz, duradouro e sem riscos químicos.'},
+      {q:'O Aedes aegypti tem raio de voo de aproximadamente:',ops:['50 metros','200 a 300 metros','1 quilômetro','5 quilômetros'],g:1,exp:'O Aedes aegypti é um mosquito doméstico com raio de voo restrito (200–300 m), o que torna a eliminação de criadouros na própria residência e vizinhança a estratégia central de controle.'},
+      {q:'O exame NS1 para dengue detecta:',ops:['Anticorpos IgM da fase aguda','A proteína não estrutural 1 do vírus nos primeiros dias de doença','O sorotipo circulante do vírus','O número de plaquetas no sangue'],g:1,exp:'O NS1 (Nonstructural Protein 1) é detectável no sangue nos primeiros dias de doença (fase virémica), sendo um marcador de infecção ativa útil na janela imunológica antes da soroconversão.'},
+    ]
+  },
+  {
+    id:'ms2', titulo:'Mini 2 — Visita Domiciliar do ACE', prio:'MUITO ALTA',
+    subtitulo:'Protocolo · BAC · Tipos de imóvel · Recusas · Ciclos de trabalho',
+    qs:[
+      {q:'O Boletim de Acompanhamento de Campo (BAC) é preenchido pelo ACE para registrar:',ops:['Apenas imóveis com focos encontrados','Todos os imóveis visitados, inclusive fechados e recusas','Apenas os imóveis onde foi aplicado larvicida','Somente residências visitadas'],g:1,exp:'O BAC registra todos os imóveis do quarteirão: visitados, fechados, recusas e pendências. É instrumento de controle gerencial e evidência de cobertura do trabalho do ACE.'},
+      {q:'Quando o morador se recusa a permitir a entrada do ACE para vistoria, o profissional deve:',ops:['Forçar a entrada com base na legislação sanitária','Registrar a recusa no BAC e comunicar ao supervisor para providências','Aplicar multa administrativa imediatamente','Abandonar o imóvel e não retornar'],g:1,exp:'A recusa deve ser registrada no BAC. O supervisor pode providenciar visita acompanhada pelo agente da vigilância sanitária ou acionar o Ministério Público para autorização judicial de acesso.'},
+      {q:'Na estratificação de imóveis, os terrenos baldios com vegetação e entulho são classificados como:',ops:['Imóveis especiais de baixo risco','Imóveis estratégicos de alto risco para proliferação de vetores','Imóveis residenciais comuns','Imóveis não passíveis de vistoria'],g:1,exp:'Terrenos baldios são classificados como imóveis especiais de alto risco, pois acumulam resíduos sólidos e água parada, favorecendo a proliferação do Aedes aegypti e outros vetores.'},
+      {q:'O ACE deve inspecionar a caixa d\'água do imóvel:',ops:['Apenas se o morador solicitar','Sempre, verificando a existência de tampa e ausência de larvas','Apenas em imóveis com histórico de dengue','Apenas em imóveis acima de dois pavimentos'],g:1,exp:'A caixa d\'água é ponto obrigatório de inspeção em toda visita domiciliar. O ACE verifica: presença de tampa, integridade da estrutura e ausência de larvas. É o principal criadouro doméstico.'},
+      {q:'Os ciclos de trabalho do ACE são organizados com base em:',ops:['Preferências pessoais do agente','Determinação do número de imóveis por quarteirão e tempo médio por visita','Apenas emergências epidemiológicas','Sorteio de quarteirões a cada semana'],g:1,exp:'Os ciclos de trabalho são planejados tecnicamente: considera-se o número de imóveis, o tempo médio de visita e o intervalo entre ciclos (geralmente 60 dias), garantindo cobertura periódica de todos os imóveis da área.'},
+      {q:'Em uma visita domiciliar completa, o ACE deve inspecionar:',ops:['Apenas a área externa do imóvel','Área interna, área externa, quintal e caixa d\'água','Apenas os cômodos indicados pelo morador','Somente o quintal e áreas abertas'],g:1,exp:'A inspeção completa abrange: área interna (cômodos, banheiros, pátio coberto), área externa (quintal, jardim, varandas) e pontos específicos como caixa d\'água, calhas e depósitos. Visita parcial gera cobertura insuficiente.'},
+      {q:'Imóvel "fechado" no contexto das visitas do ACE significa:',ops:['Imóvel desabitado e interditado pela vigilância sanitária','Imóvel encontrado com morador ausente no momento da visita','Imóvel com portão trancado permanentemente','Imóvel comercial fora do horário de funcionamento'],g:1,exp:'Imóvel fechado = morador ausente na hora da visita. O ACE registra no BAC e retorna ao imóvel em outro horário ou dia do mesmo ciclo para garantir a cobertura.'},
+      {q:'O larvicida utilizado pelo ACE para controle biológico do Aedes aegypti é o:',ops:['Temefós (Abate)','Bacillus thuringiensis israelensis (Bti)','DDT','Cipermetrina'],g:1,exp:'O Bti é um larvicida biológico (bactéria) utilizado em depósitos de água que não podem ser eliminados ou tampos, sem risco para humanos e animais. O Temefós (Abate) foi descontinuado por resistência do vetor.'},
+      {q:'A principal diferença entre o Agente Comunitário de Saúde (ACS) e o ACE quanto à exigência legal é:',ops:['O ACS precisa de curso superior; o ACE, não','O ACS deve residir na microárea de atuação; o ACE não tem essa exigência','O ACE deve residir na área; o ACS, não','Não há diferença legal entre os dois cargos'],g:1,exp:'Lei 11.350/2006: o ACS deve residir na comunidade de atuação desde o início do exercício. O ACE não tem essa exigência. Essa é a principal distinção legal entre os dois cargos.'},
+      {q:'A pendência no BAC corresponde a:',ops:['Imóvel vistoriado sem focos','Imóvel que necessita de retorno para vistoria complementar ou aplicação de produto','Imóvel com recusa definitiva','Imóvel demolido durante o ciclo'],g:1,exp:'Pendência = situação que exige retorno: imóvel encontrado fechado no primeiro retorno, aplicação de produto não realizada, foco encontrado que aguarda eliminação. O ACE deve regularizar pendências antes do encerramento do ciclo.'},
+    ]
+  },
+  {
+    id:'ms3', titulo:'Mini 3 — SUS: Lei 8.080/1990', prio:'MUITO ALTA',
+    subtitulo:'Princípios doutrinários · Organizativos · Competências · Vigilância',
+    qs:[
+      {q:'São princípios DOUTRINÁRIOS do SUS, conforme a Lei 8.080/1990:',ops:['Hierarquização, regionalização e descentralização','Universalidade, integralidade e equidade','Legalidade, impessoalidade e moralidade','Eficiência, continuidade e publicidade'],g:1,exp:'Princípios doutrinários (filosóficos): Universalidade (acesso para todos), Integralidade (ações completas) e Equidade (tratar desigualmente os desiguais). São diferentes dos princípios organizativos (descentralização, hierarquização, participação comunitária).'},
+      {q:'O princípio da EQUIDADE no SUS significa:',ops:['Garantir os mesmos serviços a todos, sem distinção','Priorizar os que mais necessitam, reduzindo desigualdades','Oferecer apenas serviços de baixa complexidade','Cobrar pelos serviços de acordo com a renda'],g:1,exp:'Equidade ≠ igualdade. Equidade = tratar diferente quem é diferente, priorizando populações vulneráveis e regiões com maior necessidade, visando reduzir desigualdades em saúde.'},
+      {q:'A Lei 8.080/1990 define saúde como determinada por:',ops:['Ausência de doenças','Bem-estar físico, mental e social','Conjunto de fatores como alimentação, moradia, saneamento, trabalho, renda e acesso a serviços','Apenas assistência médica e hospitalar'],g:2,exp:'Art. 3º Lei 8.080/90: "A saúde tem como fatores determinantes e condicionantes, entre outros, a alimentação, a moradia, o saneamento básico, o meio ambiente, o trabalho, a renda, a educação..."'},
+      {q:'Compete à União, no âmbito do SUS:',ops:['Executar as ações de vigilância epidemiológica nos municípios','Formular, avaliar e apoiar políticas de saúde em âmbito nacional','Contratar e remunerar os agentes comunitários de saúde','Gerir os postos de saúde municipais'],g:1,exp:'Art. 16 Lei 8.080/90: a União tem competência normativa e de apoio, formulando a política nacional de saúde, coordenando o SUS e apoiando tecnicamente estados e municípios.'},
+      {q:'O planejamento ascendente no SUS significa que:',ops:['O Ministério da Saúde define metas e estados/municípios executam','O planejamento parte do nível local (município) e vai sendo consolidado até o nível federal','Apenas especialistas federais definem as prioridades','O planejamento é feito exclusivamente pelas secretarias estaduais'],g:1,exp:'Art. 36 Lei 8.080/90: planejamento ascendente — começa no nível local, integra com estados, culmina no plano nacional. Garante que as necessidades locais orientem as políticas nacionais.'},
+      {q:'A vigilância epidemiológica, segundo a Lei 8.080/1990, tem como propósito:',ops:['Apenas notificar doenças ao Ministério da Saúde','Fornecer orientação técnica para controle de doenças e agravos','Substituir a assistência médica de urgência','Realizar apenas campanhas de vacinação'],g:1,exp:'Art. 6º, §2º Lei 8.080/90: a vigilância epidemiológica visa proporcionar conhecimento, detectar mudanças no perfil de saúde-doença e recomendar medidas de prevenção e controle.'},
+      {q:'A descentralização no SUS tem como diretriz organizativa a:',ops:['Concentração das decisões no Ministério da Saúde','Municipalização da saúde com controle social','Privatização dos serviços de maior complexidade','Regionalização apenas dos hospitais terciários'],g:1,exp:'A descentralização privilegia a municipalização: o município é o gestor principal das ações de saúde. Cada gestor tem autonomia para organizar o sistema em seu território.'},
+      {q:'Os Conselhos de Saúde são regulamentados pela:',ops:['Lei 8.080/1990','Lei 8.142/1990','Lei 11.350/2006','Constituição Federal, art. 196'],g:1,exp:'A Lei 8.142/1990 regulamenta a participação da comunidade na gestão do SUS: Conferência de Saúde (a cada 4 anos) e Conselhos de Saúde (caráter permanente, deliberativo e paritário).'},
+      {q:'No Conselho de Saúde, a representação é paritária entre:',ops:['Governo (50%) e trabalhadores de saúde (50%)','Usuários (50%) e prestadores + governo + trabalhadores (50%)','Médicos (50%) e enfermeiros (50%)','Governo federal (50%) e estados + municípios (50%)'],g:1,exp:'Paridade especial: usuários representam 50% dos membros; a outra metade é dividida entre governo, trabalhadores de saúde e prestadores de serviço. Garante a voz da população.'},
+      {q:'A integralidade como princípio do SUS significa:',ops:['Atender apenas doenças infecciosas','Conjunto articulado de ações preventivas e curativas, individuais e coletivas','Atender apenas os que têm plano de saúde','Oferecer somente serviços hospitalares de alta complexidade'],g:1,exp:'Integralidade = visão integral do ser humano e do sistema: promoção + prevenção + cura + reabilitação, em todos os níveis de complexidade (atenção básica, média e alta). Combate ao reducionismo biologicista.'},
+    ]
+  },
+  {
+    id:'ms4', titulo:'Mini 4 — Legislação ACE (Lei 11.350/2006)', prio:'MUITO ALTA',
+    subtitulo:'Atribuições · Vínculo · Portarias 1.007/2010 e 1.635/2012 · ACE x ACS',
+    qs:[
+      {q:'A Lei 11.350/2006 dispõe sobre qual categoria profissional, entre outras?',ops:['Apenas médicos da atenção básica','Os Agentes Comunitários de Saúde (ACS) e os Agentes de Combate às Endemias (ACE)','Os técnicos de enfermagem do SUS','Os agentes de vigilância sanitária'],g:1,exp:'A Lei 11.350/2006 regulamenta as atividades do ACS e do ACE, estabelecendo requisitos, atribuições, vínculo e benefícios dessas categorias.'},
+      {q:'Conforme a Lei 11.350/2006, para o exercício do cargo de ACE é exigido:',ops:['Curso superior em ciências biológicas ou áreas afins','Ensino fundamental completo e residência na área de atuação','Ensino fundamental completo; a residência na área de atuação NÃO é exigida para o ACE','Curso técnico de vigilância em saúde'],g:2,exp:'Diferença fundamental: o ACS deve residir na área de atuação. O ACE necessita apenas de ensino fundamental completo, sem exigência de residência na microárea.'},
+      {q:'O vínculo do ACE com o município é estabelecido por:',ops:['Contrato de prestação de serviço autônomo','Concurso público ou processo seletivo público, com regime celetista ou estatutário','Indicação política do prefeito','Convênio com o Ministério da Saúde'],g:1,exp:'A Lei 11.350/2006 determina que o ACE deve ser contratado mediante concurso público ou processo seletivo público, vedando vínculos precários (Art. 9º). O regime pode ser celetista (CLT) ou estatutário.'},
+      {q:'A Portaria GM/MS 1.007/2010 incorporou as atividades do ACE ao:',ops:['Programa Bolsa Família','Sistema Único de Saúde (SUS) como membro da equipe de atenção básica','Ministério do Meio Ambiente','Sistema Nacional de Vigilância Sanitária'],g:1,exp:'A Portaria 1.007/2010 integrou o ACE à equipe de atenção básica, definindo suas atividades no âmbito do SUS e estabelecendo o financiamento federal para custeio dos agentes.'},
+      {q:'A supervisão do trabalho do ACE é exercida por:',ops:['Qualquer servidor municipal disponível','Profissional de saúde de nível superior pertencente à equipe de saúde','O próprio ACE de forma autônoma','Agentes da Funasa exclusivamente'],g:1,exp:'A Lei 11.350/2006 prevê que o trabalho do ACE deve ser supervisionado por profissional de nível superior da equipe de saúde (enfermeiro, médico ou outro), garantindo qualidade e segurança das ações.'},
+      {q:'Entre as atribuições específicas do ACE estão:',ops:['Prescrição de medicamentos antiparasitários','Visitas domiciliares para controle de vetores e hospedeiros de doenças endêmicas','Realização de consultas médicas na atenção básica','Aplicação de vacinas em campanha'],g:1,exp:'O ACE atua no controle de vetores (Aedes, Anopheles, barbeiro), roedores e outros hospedeiros, por meio de visitas domiciliares, inspeção de criadouros, aplicação de larvicidas/inseticidas e ações educativas.'},
+      {q:'A Portaria GM/MS 1.635/2012 trata da regulação do ACE no âmbito do SUS especificamente no que diz respeito a:',ops:['Piso salarial do ACE','Jornada de trabalho e atividades vedadas ao ACE','Carga horária máxima de treinamento anual','Obrigatoriedade de uso de uniforme'],g:1,exp:'A Portaria 1.635/2012 estabelece diretrizes sobre o exercício das atividades do ACE no SUS, regulamentando a jornada de trabalho (40h semanais), os tipos de atividades e os limites de atuação.'},
+      {q:'A Emenda Constitucional 120/2022 estabeleceu para os ACE e ACS:',ops:['A obrigatoriedade de concurso público para ingresso','Piso salarial nacional como direito constitucional','Aposentadoria especial por exposição a vetores','A equiparação salarial com enfermeiros'],g:1,exp:'A EC 120/2022 incluiu no art. 198, §8º da CF: "Os ACS e ACE exercem suas atividades exclusivamente no âmbito do SUS e terão piso salarial profissional nacional."'},
+      {q:'O ACE é vedado de realizar atividades que extrapolem sua competência, como:',ops:['Orientar moradores sobre eliminação de criadouros','Coletar amostras de larvas para análise laboratorial','Prescrever tratamento medicamentoso para dengue','Registrar focos no boletim de campo'],g:2,exp:'Prescrever medicamentos é ato privativo de médico. O ACE pode orientar, coletar, inspecionar, aplicar larvicidas/inseticidas regulamentados e notificar, mas não pode prescrever nem diagnosticar.'},
+      {q:'Conforme a Lei 11.350/2006, o ACE que descumprir os princípios do SUS ou agir com desvio de conduta está sujeito a:',ops:['Apenas advertência verbal','Processo administrativo disciplinar com possibilidade de demissão','Apenas multa pecuniária','Suspensão por 15 dias sem consequências adicionais'],g:1,exp:'A lei prevê que o ACE está sujeito às normas do regime jurídico adotado pelo município (celetista ou estatutário), incluindo processo administrativo disciplinar que pode culminar em demissão por justa causa nos casos graves.'},
+    ]
+  },
+  {
+    id:'ms5', titulo:'Mini 5 — Língua Portuguesa', prio:'MUITO ALTA',
+    subtitulo:'Interpretação · Ortografia · Concordância · Pontuação · Vozes verbais',
+    qs:[
+      {q:'Assinale a alternativa em que a grafia está CORRETA de acordo com o Acordo Ortográfico de 2009:',ops:['Mêz epidêmico','Frequência de casos','Zôo sanitário','Vôo do mosquito'],g:1,exp:'Pelo Acordo Ortográfico de 2009, o acento diferencial foi suprimido em diversas palavras. "Frequência" já era a grafia correta. "Zoo" (sem acento), "voo" (sem acento) e "mês" (com acento, mas sem ê) são as formas corretas.'},
+      {q:'No trecho "O ACE inspecionou os imóveis do quarteirão", o sujeito da oração é:',ops:['os imóveis do quarteirão','inspecionou','O ACE','do quarteirão'],g:2,exp:'Sujeito é o termo sobre quem o predicado faz uma declaração. "O ACE" é quem pratica a ação de inspecionar — sujeito simples determinado.'},
+      {q:'Assinale a alternativa com ERRO de concordância verbal:',ops:['Os focos foram eliminados pelo agente.','Faz dois anos que trabalho como ACE.','Haviam muitos criadouros no imóvel.','A maioria dos imóveis foi vistoriada.'],g:2,exp:'"Haver" com sentido de existir é impessoal, sempre no singular: "Havia muitos criadouros no imóvel". Verbo impessoal não tem sujeito, portanto não concorda com termo algum.'},
+      {q:'A vírgula está empregada CORRETAMENTE em:',ops:['O agente, eliminou os criadouros.','O agente eliminou, os criadouros do imóvel.','Concluída a vistoria, o agente preencheu o BAC.','O agente, e o supervisor visitaram o imóvel.'],g:2,exp:'Oração adverbial anteposta à principal deve ser separada por vírgula: "Concluída a vistoria (oração adv. temporal), o agente preencheu o BAC." Separar sujeito do predicado com vírgula é erro.'},
+      {q:'"Os criadouros foram eliminados pelo ACE." A voz verbal desta oração é:',ops:['Ativa','Reflexiva','Passiva sintética','Passiva analítica'],g:3,exp:'Voz passiva analítica: auxiliar "foram" + particípio "eliminados" + agente da passiva "pelo ACE". A passiva sintética usaria "se" (eliminaram-se os criadouros). A ativa seria: "O ACE eliminou os criadouros."'},
+      {q:'Assinale o uso CORRETO da crase:',ops:['Entregou o relatório à ele.','Fomos à reunião da vigilância epidemiológica.','Referiu-se à aquela estratégia.','Está à dois quarteirões.'],g:1,exp:'"À reunião" = preposição "a" + artigo "a" (reunião é substantivo feminino que admite artigo). Não se usa crase antes de pronomes (ele), antes de artigo masculino (aquela começa com vogal), nem antes de palavras que dispensam artigo.'},
+      {q:'Qual das alternativas apresenta uso CORRETO do "por que / porque / por quê / porquê"?',ops:['Não sei porque ele faltou à vistoria.','Ele faltou porquê estava doente.','Por que você não eliminou o criadouro?','O porquê da recusa não foi explicado a nenhum servidor.'],g:2,exp:'"Por que" separado sem acento: em perguntas diretas e indiretas, antes de verbo. "Porque" junto e sem acento: nas respostas/explicações. "Por quê" com acento: no final de frase ou de oração. "Porquê" junto e com acento: substantivo.'},
+      {q:'Em "O agente deve identificar os criadouros e eliminá-los", o pronome "los" retoma:',ops:['o agente','os criadouros','deve identificar','eliminá'],g:1,exp:'"Eliminá-los" = eliminar + os (pronome oblíquo átono). "Los" retoma "os criadouros" (antecedente). A colocação pronominal é mesóclise (dentro do verbo no infinitivo após assimilação do -r).'},
+      {q:'No texto "Embora o morador tivesse recusado a entrada, o ACE registrou a ocorrência no BAC", a oração sublinhada é:',ops:['Oração principal','Oração subordinada adverbial concessiva','Oração subordinada substantiva','Oração coordenada adversativa'],g:1,exp:'"Embora" é conjunção subordinativa concessiva, introduzindo oração adverbial concessiva (indica concessão, fato que não impede a ocorrência do principal).'},
+      {q:'Assinale a alternativa em que há ERRO de ortografia:',ops:['endemia','criadouro','leptospirose','leichimaniose'],g:3,exp:'A grafia correta é "leishmaniose" (com "sh"). "Leichimaniose" é grafia incorreta. As demais alternativas estão grafadas corretamente.'},
+    ]
+  },
+  {
+    id:'ms6', titulo:'Mini 6 — Matemática Básica', prio:'ALTA',
+    subtitulo:'Porcentagem · Regra de três · Índices de infestação · Proporção',
+    qs:[
+      {q:'Em um quarteirão com 200 imóveis, o ACE encontrou criadouros em 14 deles. Qual o Índice de Infestação Predial (IIP)?',ops:['5%','7%','14%','2,8%'],g:1,exp:'IIP = (nº de imóveis com criadouros ÷ nº de imóveis inspecionados) × 100 = (14 ÷ 200) × 100 = 7%. IIP de 7% indica risco epidemiológico (≥ 4%).'},
+      {q:'Um ACE deve visitar 240 imóveis em 6 dias. Quantos imóveis deve visitar por dia?',ops:['30','40','50','60'],g:1,exp:'240 imóveis ÷ 6 dias = 40 imóveis/dia. Regra de três simples direta: quanto maior o número de dias, maior o número total — mantém a proporção.'},
+      {q:'De 500 imóveis de uma área, 20% estavam fechados. Quantos imóveis foram efetivamente vistoriados?',ops:['100','400','450','350'],g:1,exp:'20% de 500 = 100 imóveis fechados. Vistoriados = 500 – 100 = 400 imóveis. Lembrar: 20% = 0,20 × 500 = 100.'},
+      {q:'Se 3 ACE visitam 180 imóveis em 1 dia, quantos imóveis visitariam 5 ACE no mesmo período?',ops:['250','300','360','420'],g:1,exp:'Regra de três direta: 3 agentes → 180 imóveis; 1 agente → 60 imóveis; 5 agentes → 5 × 60 = 300 imóveis.'},
+      {q:'Um município tem 1.200 imóveis. Para o LIRAa, foram amostrados 10% dos imóveis. Quantos imóveis foram inspecionados?',ops:['12','120','1.080','240'],g:1,exp:'10% de 1.200 = 0,10 × 1.200 = 120 imóveis amostrados. O LIRAa usa amostragem estratificada por estrato (grupos de 8.100 imóveis).'},
+      {q:'Em uma área com 400 imóveis, 32 apresentaram larvas de Aedes. Qual o IIP e a classificação de risco?',ops:['IIP = 5% — alerta','IIP = 8% — risco','IIP = 32% — risco','IIP = 4% — alerta'],g:1,exp:'IIP = (32 ÷ 400) × 100 = 8%. Classificação: ≥ 4% = risco epidemiológico para surto de dengue.'},
+      {q:'Um larvicida tem concentração de 1 g por 1.000 litros de água. Quantos gramas serão necessários para tratar uma caixa d\'água de 500 litros?',ops:['2 g','1 g','0,5 g','5 g'],g:2,exp:'Regra de três: 1.000 L → 1 g; 500 L → x g. x = (500 × 1) ÷ 1.000 = 0,5 g.'},
+      {q:'O salário mensal de um ACE é R$ 2.000,00. Ele recebeu um aumento de 15%. Qual o novo salário?',ops:['R$ 2.150,00','R$ 2.200,00','R$ 2.300,00','R$ 2.100,00'],g:2,exp:'15% de R$ 2.000 = R$ 300. Novo salário = R$ 2.000 + R$ 300 = R$ 2.300,00.'},
+      {q:'Uma área foi dividida em 4 setores iguais de 350 imóveis cada. Quantos imóveis tem a área total?',ops:['1.200','1.400','1.600','700'],g:1,exp:'4 setores × 350 imóveis = 1.400 imóveis. Multiplicação simples de proporção direta.'},
+      {q:'Em um ciclo de 60 dias, um ACE deve cobrir 480 imóveis. Quantos imóveis por dia (considerando 5 dias úteis por semana e 8 semanas no ciclo)?',ops:['8','10','12','15'],g:2,exp:'8 semanas × 5 dias = 40 dias úteis. 480 ÷ 40 = 12 imóveis por dia. Produtividade mínima esperada por jornada.'},
+    ]
+  },
+  {
+    id:'ms7', titulo:'Mini 7 — Malária e Leishmaniose', prio:'ALTA',
+    subtitulo:'Plasmodium · Anopheles · Leishmania · Calazar · Transmissão · Controle',
+    qs:[
+      {q:'O vetor da malária no Brasil é o mosquito do gênero:',ops:['Aedes','Culex','Anopheles','Mansonia'],g:2,exp:'O Anopheles (principalmente o An. darlingi no Brasil) é o vetor da malária. É mosquito de hábito noturno, diferente do Aedes aegypti (diurno). Vive em áreas de mata, várzeas e coleções hídricas naturais.'},
+      {q:'A malária é causada pelo protozoário do gênero:',ops:['Trypanosoma','Leishmania','Plasmodium','Leptospira'],g:2,exp:'Plasmodium spp. As espécies que infectam humanos no Brasil: P. vivax (forma mais comum), P. falciparum (mais grave) e P. malariae. O P. falciparum pode causar malária grave com coma (malária cerebral).'},
+      {q:'A forma mais grave de malária, associada a maior mortalidade, é causada por:',ops:['Plasmodium vivax','Plasmodium malariae','Plasmodium falciparum','Plasmodium ovale'],g:2,exp:'P. falciparum invade eritrócitos de qualquer idade (maior parasitemia) e produz proteínas de adesão que sequestram hemácias nos capilares cerebrais (malária cerebral), renais e pulmonares.'},
+      {q:'A leishmaniose visceral (calazar) é transmitida por:',ops:['Aedes aegypti','Lutzomyia longipalpis (mosquito-palha/flebotomíneo)','Anopheles darlingi','Triatoma infestans (barbeiro)'],g:1,exp:'O flebotomíneo Lutzomyia longipalpis é o principal vetor da leishmaniose visceral no Brasil. É um mosquito pequeno, de voo silencioso, que pica em horários crepusculares e noturnos.'},
+      {q:'O agente etiológico da leishmaniose visceral (calazar) é:',ops:['Leishmania brasiliensis','Leishmania donovani / Leishmania infantum (chagasi)','Plasmodium vivax','Trypanosoma cruzi'],g:1,exp:'No Brasil, a Leishmania infantum chagasi é o agente do calazar. L. brasiliensis causa a leishmaniose tegumentar americana. São protozoários do filo Kinetoplastida.'},
+      {q:'Entre as manifestações clínicas características da leishmaniose visceral (calazar) estão:',ops:['Febre, hepatoesplenomegalia, anemia e caquexia progressiva','Apenas manchas cutâneas e úlceras na pele','Febre hemorrágica e choque hipovolêmico','Paralisia muscular e icterícia'],g:0,exp:'Calazar: febre irregular prolongada, hepatoesplenomegalia (baço muito aumentado), anemia, perda de peso progressiva (caquexia), hipoalbuminemia e infecções secundárias. Alta letalidade se não tratado.'},
+      {q:'A leishmaniose tegumentar americana (LTA) se manifesta principalmente como:',ops:['Lesões pulmonares e hepáticas','Úlceras cutâneas e mucosas (nariz, boca e faringe)','Febre hemorrágica grave','Esplenomegalia isolada sem lesões de pele'],g:1,exp:'A LTA causa úlceras indolores de bordas elevadas ("úlcera de Bauru"). A forma mucosa (espúndia) destrói o septo nasal e o palato, sendo desfigurante e de difícil tratamento.'},
+      {q:'A principal medida de controle da leishmaniose visceral, além do tratamento humano, é:',ops:['Vacinação em massa da população','Sacrifício de cães soropositivos e controle do vetor flebotomíneo','Uso de repelente apenas em humanos','Drenagem de córregos e rios'],g:1,exp:'Estratégia integrada do PNLV (Programa Nacional de Leishmanioses): identificação e eutanásia de cães soropositivos (reservatório doméstico), controle vetorial (borrifação intradomiciliar) e diagnóstico e tratamento precoce.'},
+      {q:'A malária é considerada doença endêmica principalmente em qual região do Brasil?',ops:['Região Sul e Sudeste','Região Nordeste, exclusivamente','Região Norte (Amazônia Legal)','Região Centro-Oeste apenas'],g:2,exp:'Mais de 99% dos casos de malária no Brasil ocorrem na Amazônia Legal (AM, PA, AC, RO, AP, MT, MA, TO, RR). O An. darlingi prolifera nos rios e igarapés da floresta amazônica.'},
+      {q:'O exame de diagnóstico de malária mais utilizado no Brasil, de rápida execução e baixo custo, é:',ops:['Hemograma completo','Gota espessa (esfregaço sanguíneo corado pelo Giemsa)','Tomografia computadorizada','PCR para Plasmodium'],g:1,exp:'A gota espessa é o padrão ouro para diagnóstico de malária no Brasil: identifica o Plasmodium, determina a espécie e quantifica a parasitemia (nº de parasitas por micrólitro). PCR é mais sensível, mas de alto custo.'},
+    ]
+  },
+  {
+    id:'ms8', titulo:'Mini 8 — Doença de Chagas e Leptospirose', prio:'ALTA',
+    subtitulo:'Trypanosoma · Barbeiro · Fases da doença · Leptospira · Síndrome de Weil',
+    qs:[
+      {q:'O agente etiológico da doença de Chagas é:',ops:['Plasmodium falciparum','Leishmania donovani','Trypanosoma cruzi','Leptospira interrogans'],g:2,exp:'Trypanosoma cruzi é o protozoário causador da doença de Chagas (tripanossomíase americana), transmitido pelo inseto triatomíneo (barbeiro/chupança).'},
+      {q:'O principal vetor da doença de Chagas no Brasil é o:',ops:['Aedes aegypti','Anopheles darlingi','Triatoma infestans / Rhodnius prolixus (barbeiro)','Lutzomyia longipalpis'],g:2,exp:'Os triatomíneos (barbeiros) são os vetores da doença de Chagas. Vivem em frestas de paredes de barro, madeira e palha. No Brasil, o Triatoma infestans foi praticamente eliminado; hoje Triatoma brasiliensis e Rhodnius prolixus são os principais.'},
+      {q:'A transmissão da doença de Chagas pelo barbeiro ocorre por:',ops:['Picada direta do inseto','Contaminação das fezes do inseto na ferida da picada (via metacíclica)','Inalação de partículas virais','Consumo de carne crua contaminada'],g:1,exp:'O barbeiro pica e defeca próximo ao local da picada. O T. cruzi (forma tripomastigota metacíclica) presente nas fezes penetra na ferida ou mucosa quando a pessoa coça o local da picada.'},
+      {q:'O sinal de Romaña, característico da fase aguda da doença de Chagas, consiste em:',ops:['Febre alta com manchas vermelhas pelo corpo','Edema bipalpebral unilateral indolor (olho inchado), indicando infecção ocular','Paralisia do membro inferior','Hemorragia cutânea'],g:1,exp:'Sinal de Romaña = edema bipalpebral unilateral, assimétrico e indolor, que ocorre quando a porta de entrada do T. cruzi é a conjuntiva ocular. É patognomônico da fase aguda de Chagas.'},
+      {q:'Na fase crônica da doença de Chagas, as complicações mais frequentes são:',ops:['Meningite e encefalite','Cardiopatia chagásica crônica e megavísceras (megaesôfago, megacólon)','Leishmaniose cutânea associada','Hepatite crônica e cirrose'],g:1,exp:'Fase crônica: o T. cruzi provoca inflamação e fibrose no coração (cardiomiopatia — principal causa de morte) e no sistema nervoso entérico (megaesôfago e megacólon).'},
+      {q:'A leptospirose é causada por:',ops:['Vírus da família Flaviviridae','Plasmodium vivax','Leptospira interrogans (bactéria espiroqueta)','Trypanosoma brucei'],g:2,exp:'Leptospira interrogans é uma bactéria espiroqueta. A leptospirose é zoonose, sendo o rato o principal reservatório no ambiente urbano. A bactéria sobrevive em água e solo úmido.'},
+      {q:'A principal via de transmissão da leptospirose no ambiente urbano é:',ops:['Picada de mosquito','Contato com água ou solo contaminados pela urina de roedores (via cutânea/mucosa)','Contato com saliva de animais domésticos','Ingestão de carne de porco mal cozida'],g:1,exp:'A urina do rato elimina Leptospira no ambiente. Em enchentes, a água contaminada entra em contato com feridas, mucosas (nariz, boca, olhos) ou pele macerada, causando infecção. Por isso a leptospirose aumenta em períodos de cheias.'},
+      {q:'A forma grave da leptospirose, com alta letalidade, é chamada de:',ops:['Síndrome de Guillain-Barré','Síndrome de Weil','Doença de Chagas crônica','Febre de Pontiac'],g:1,exp:'Síndrome de Weil: forma grave da leptospirose com tríade clássica de icterícia intensa, insuficiência renal aguda e hemorragias (incluindo pulmonar). Letalidade de 5–40%.'},
+      {q:'O principal reservatório urbano da leptospirose é:',ops:['Morcego','Pombo','Rato (Rattus rattus e Rattus norvegicus)','Cão doméstico'],g:2,exp:'Os ratos são os principais reservatórios e portadores assintomáticos de Leptospira no ambiente urbano. A bactéria é eliminada pela urina, contaminando água, solo e alimentos.'},
+      {q:'A principal medida de controle da leptospirose no nível comunitário é:',ops:['Vacinação da população em massa','Controle de roedores, saneamento básico e orientação para evitar contato com água de enchentes','Fumacê preventivo nos bairros','Uso de ivermectina profilática'],g:1,exp:'Controle integrado: desratização (controle de roedores), saneamento ambiental (esgoto, lixo), limpeza de córregos e orientação da população para evitar contato com água de enchente, especialmente em cortes e feridas.'},
+    ]
+  },
+  {
+    id:'ms9', titulo:'Mini 9 — Vigilância Epidemiológica', prio:'MUITO ALTA',
+    subtitulo:'Notificação compulsória · Investigação · Zoonoses · CF/88 · Saúde coletiva',
+    qs:[
+      {q:'A notificação compulsória de doenças é obrigação de:',ops:['Apenas médicos registrados no CRM','Apenas hospitais públicos','Todo profissional de saúde que tiver conhecimento de caso suspeito ou confirmado de doença de notificação compulsória','Apenas o secretário municipal de saúde'],g:2,exp:'A notificação compulsória é dever de todo profissional de saúde (médico, enfermeiro, técnico, ACE etc.) que identifique caso suspeito ou confirmado. Omissão é infração sanitária (Lei 8.080/90, art. 8º, e Lei 6.259/75).'},
+      {q:'O objetivo principal da vigilância epidemiológica é:',ops:['Apenas curar doenças infecciosas','Fornecer informações para orientar medidas de prevenção e controle de doenças e agravos','Substituir a assistência médica de urgência','Realizar apenas campanhas de vacinação em massa'],g:1,exp:'Vigilância epidemiológica: sistema contínuo de coleta, análise e interpretação de dados de saúde para direcionar medidas de controle. Subsidia decisões sobre prevenção, controle e erradicação de doenças.'},
+      {q:'As doenças de notificação compulsória imediata (em até 24h) incluem:',ops:['Apenas tuberculose e hanseníase','Ebola, raiva humana, sarampo e outros de alto potencial epidêmico','Apenas dengue e malária','Apenas zoonoses transmitidas por roedores'],g:1,exp:'Doenças de notificação imediata (24h): emergências de saúde pública de importância nacional/internacional (Ebola, raiva humana, sarampo, poliomielite etc.). As demais têm prazo de 7 dias para notificação.'},
+      {q:'A investigação epidemiológica de um surto tem como primeira etapa:',ops:['Publicação de nota de alerta à imprensa','Verificação do diagnóstico e confirmação do caso índice','Vacinação de toda a população exposta','Interdição imediata da área afetada'],g:1,exp:'Protocolo de investigação: 1) Confirmar o diagnóstico; 2) Caracterizar o surto (tempo, lugar, pessoa); 3) Identificar fonte/veículo; 4) Medidas de controle; 5) Relatório. A confirmação diagnóstica é o ponto de partida.'},
+      {q:'A saúde como "direito de todos e dever do Estado" está prevista na:',ops:['Lei 8.080/1990','Lei 8.142/1990','Constituição Federal de 1988, art. 196','Lei 11.350/2006'],g:2,exp:'CF/88, art. 196: "A saúde é direito de todos e dever do Estado, garantido mediante políticas sociais e econômicas que visem à redução do risco de doença e de outros agravos..." É o fundamento constitucional do SUS.'},
+      {q:'O SINAN (Sistema de Informação de Agravos de Notificação) é utilizado para:',ops:['Gestão financeira dos hospitais','Registro e processamento de dados de doenças de notificação compulsória no Brasil','Controle de estoque de medicamentos do SUS','Agendamento de consultas na atenção básica'],g:1,exp:'O SINAN é o principal sistema de vigilância epidemiológica do Brasil, coletando dados de doenças e agravos de notificação compulsória por meio das fichas de notificação e investigação epidemiológica.'},
+      {q:'A zoonose é definida como:',ops:['Doença exclusiva de animais selvagens','Doença transmissível entre animais vertebrados e seres humanos','Doença causada apenas por protozoários','Infecção restrita a insetos vetores'],g:1,exp:'Zoonose: doença infecciosa ou parasitária que se transmite naturalmente entre animais vertebrados e humanos (ou vice-versa). Exemplos: raiva, leptospirose, leishmaniose, doença de Chagas, febre amarela.'},
+      {q:'O ACE contribui diretamente para a vigilância epidemiológica ao:',ops:['Prescrever medicamentos profiláticos','Notificar focos de vetores, realizar busca ativa de casos e coletar amostras para análise','Realizar diagnóstico clínico de endemias','Internar pacientes com doenças vetoriais'],g:1,exp:'O ACE é agente de vigilância epidemiológica de campo: notifica focos, faz busca ativa de criadouros, coleta larvas para análise entomológica e contribui com dados para o SINAN, fortalecendo a vigilância local.'},
+      {q:'A taxa de incidência é calculada como:',ops:['Número de mortes ÷ total de casos confirmados','Número de casos novos numa população em um período ÷ população em risco × 100.000','Número de casos curados ÷ total de hospitalizados','Total de notificações ÷ número de profissionais de saúde'],g:1,exp:'Taxa de incidência = (casos novos / população exposta ao risco) × k (100.000 ou outro multiplicador). É o indicador fundamental para medir a ocorrência de doenças numa população e comparar entre regiões ou períodos.'},
+      {q:'O processo epidemiológico (cadeia de transmissão) é composto por:',ops:['Apenas agente etiológico e hospedeiro','Agente etiológico, hospedeiro susceptível e vias de transmissão (mecanismo)','Apenas vetor e reservatório','Apenas fonte de infecção e meio ambiente'],g:1,exp:'Tríade epidemiológica clássica: 1) Agente (vírus, bactéria, parasita); 2) Hospedeiro (susceptível, imunidade, genética); 3) Ambiente (temperatura, saneamento, densidade). Mais modernamente inclui "meios de transmissão" como elo entre agente e hospedeiro.'},
+    ]
+  },
+  {
+    id:'ms10', titulo:'Mini 10 — Simulado Misto ACE', prio:'MUITO ALTA',
+    subtitulo:'Questões integradas de todas as disciplinas do edital',
+    qs:[
+      {q:'O Aedes aegypti é considerado vetor competente da dengue porque:',ops:['Pode ser eliminado facilmente com fumacê','O vírus se replica no organismo do mosquito e é transmitido pela saliva durante a picada','Vive apenas dentro de residências sem acesso ao exterior','Possui resistência a todos os larvicidas disponíveis'],g:1,exp:'Vetor competente: o vírus da dengue se multiplica nas glândulas salivares do Aedes aegypti após o período de incubação extrínseco (8–12 dias), sendo transmitido ao novo hospedeiro durante a picada.'},
+      {q:'O princípio da UNIVERSALIDADE do SUS garante que:',ops:['Apenas cidadãos brasileiros têm acesso ao SUS','Todos os brasileiros e estrangeiros residentes têm direito ao SUS, sem discriminação','Apenas os que contribuem para a previdência têm acesso','Os serviços de alta complexidade são gratuitos apenas para os pobres'],g:1,exp:'Universalidade = acesso para todos, sem distinção de raça, sexo, ocupação, nível de renda, local de residência ou cidadania. O SUS atende inclusive estrangeiros em território nacional.'},
+      {q:'A principal diferença entre o ACE e o ACS quanto à exigência da Lei 11.350/2006 é:',ops:['O ACE necessita de nível superior; o ACS, não','O ACS deve residir na microárea de atuação desde o início do exercício; o ACE não tem essa exigência','O ACE tem estabilidade garantida pela Constituição; o ACS, não','Não há diferença legal entre os dois'],g:1,exp:'Lei 11.350/2006: exigência de residência na área é exclusiva do ACS. O ACE necessita apenas de ensino fundamental completo, sem vínculo de residência com a área de atuação.'},
+      {q:'A doença de Chagas é transmitida principalmente por:',ops:['Picada de mosquito Aedes aegypti','Contaminação pelas fezes do triatomíneo (barbeiro) na ferida da picada','Inalação de poeira contaminada','Consumo de água não tratada com T. cruzi'],g:1,exp:'Via vetorial: o barbeiro pica à noite e defeca próximo ao local, liberando tripomastigotas metacíclicos que penetram na ferida ou mucosa quando o hospedeiro coça. Outras vias: transfusão, oral (açaí contaminado), vertical.'},
+      {q:'No LIRAa, o índice de Breteau (IB) mede:',ops:['Número de adultos de Aedes por residência','Número de recipientes positivos para larvas por 100 imóveis inspecionados','Percentual de imóveis com caixa d\'água sem tampa','Taxa de incidência de dengue por 100.000 habitantes'],g:1,exp:'Índice de Breteau = (nº de recipientes com larvas ÷ nº de imóveis inspecionados) × 100. Mede a densidade de criadouros (recipientes). Difere do IIP (imóveis infestados) porque conta o número de recipientes.'},
+      {q:'No texto: "O agente comunitário realizou a visita, registrou os focos e encaminhou o relatório." As vírgulas separam:',ops:['Orações subordinadas adverbiais','Termos de uma enumeração — predicados verbais coordenados','Oração intercalada do restante do período','Adjuntos adverbiais apostos'],g:1,exp:'"realizou a visita", "registrou os focos" e "encaminhou o relatório" são três predicados verbais com o mesmo sujeito (o agente), conectados por coordenação assindética (sem conjunção, apenas vírgula).'},
+      {q:'A leptospirose tem maior incidência em períodos de:',ops:['Seca intensa e baixas temperaturas','Chuvas intensas e enchentes, que disseminam a urina contaminada de ratos','Vento seco e baixa umidade do ar','Apenas em áreas rurais durante o inverno'],g:1,exp:'Em enchentes e alagamentos, a água contaminada pela urina de ratos espalha-se por ruas e casas. O contato de pele com feridas, mucosas ou pele macerada com essa água contamina as pessoas.'},
+      {q:'A vigilância entomológica realizada pelo ACE tem como objetivo:',ops:['Erradicar todos os insetos do ambiente urbano','Monitorar a densidade de vetores para orientar as ações de controle e prevenir epidemias','Apenas identificar espécies raras de insetos','Substituir os serviços de saúde na atenção básica'],g:1,exp:'Vigilância entomológica: monitoramento contínuo de índices de infestação (IIP, IB, armadilhas ovitrampa/MO-Photo) para identificar áreas de risco, direcionar ações de controle e avaliar a efetividade das intervenções.'},
+      {q:'Em um texto de orientação à comunidade: "Elimine os criadouros do Aedes aegypti para prevenir a dengue." O verbo "Elimine" está no modo:',ops:['Indicativo','Subjuntivo','Imperativo','Infinitivo'],g:2,exp:'Modo imperativo: expressa ordem, pedido, conselho ou orientação direta. "Elimine" é imperativo afirmativo da 2ª pessoa (você). Modo subjuntivo expressaria hipótese; indicativo, fato.'},
+      {q:'O ACE identificou 25 imóveis com focos em 250 vistoriados. Qual o IIP e o nível de risco?',ops:['IIP = 5% — alerta','IIP = 10% — risco','IIP = 2,5% — satisfatório','IIP = 25% — risco'],g:1,exp:'IIP = (25 ÷ 250) × 100 = 10%. IIP ≥ 4% = risco epidemiológico para surto de dengue. Requer intensificação das ações de controle vetorial na área.'},
+    ]
+  },
+];
+
+let miniAtual=null, miniIdx=0, miniRespostas={}, miniStarted=false;
+
+function renderMiniList(){
+  const el=document.getElementById('mini-lista');
+  el.innerHTML=MINI_DATA.map(m=>`
+    <div class="mini-card">
+      <div class="mini-info">
+        <h3>${m.titulo}</h3>
+        <p>${m.subtitulo}</p>
+        <span class="badge-prio badge-prio-${m.prio==='MUITO ALTA'?'muitoalta':'alta'}">${m.prio} · 10 questões</span>
+      </div>
+      <button class="btn-iniciar" onclick="iniciarMini('${m.id}')">▶ Iniciar</button>
+    </div>
+  `).join('');
+}
+
+function iniciarMini(id){
+  miniAtual=JSON.parse(JSON.stringify(MINI_DATA.find(m=>m.id===id)));
+  miniIdx=0; miniRespostas={}; miniStarted=true;
+  document.getElementById('mini-lista').style.display='none';
+  document.getElementById('mini-ativo').classList.add('show');
+  document.getElementById('mini-titulo').textContent=miniAtual.titulo;
+  document.getElementById('mini-subtitulo').textContent=miniAtual.subtitulo;
+  document.getElementById('mini-resultado').classList.remove('show');
+  document.getElementById('mini-corpo').style.display='block';
+  renderQuestaoMini();
+}
+
+function renderQuestaoMini(){
+  const q=miniAtual.qs[miniIdx];
+  const total=miniAtual.qs.length;
+  document.getElementById('mini-sec-label').textContent=`Questão ${miniIdx+1} de ${total}`;
+  document.getElementById('mini-prog-bar').style.width=`${((miniIdx)/total)*100}%`;
+  document.getElementById('mini-pergunta').textContent=`Q${miniIdx+1}. ${q.q}`;
+  document.getElementById('mini-exp').classList.remove('show');
+  document.getElementById('btn-mini-prox').style.display='none';
+  const ops=document.getElementById('mini-ops');
+  ops.innerHTML=q.ops.map((o,i)=>`
+    <button class="ex-op" data-idx="${i}">
+      <span style="font-weight:700;min-width:18px">${String.fromCharCode(65+i)})</span>
+      <span>${o}</span>
+    </button>
+  `).join('');
+  ops.querySelectorAll('.ex-op').forEach((btn,i)=>{
+    btn.addEventListener('click',()=>responderMini(i));
+  });
+}
+
+function responderMini(idx){
+  if(miniRespostas[miniIdx]!==undefined) return;
+  const q=miniAtual.qs[miniIdx];
+  miniRespostas[miniIdx]=idx;
+  document.querySelectorAll('#mini-ops .ex-op').forEach((b,i)=>{
+    b.disabled=true;
+    if(i===q.g) b.classList.add('correta');
+    else if(i===idx) b.classList.add('errada');
+  });
+  document.getElementById('mini-exp').textContent=q.exp;
+  document.getElementById('mini-exp').classList.add('show');
+  const isLast=miniIdx>=miniAtual.qs.length-1;
+  const btn=document.getElementById('btn-mini-prox');
+  btn.textContent=isLast?'Ver Resultado →':'Próxima →';
+  btn.style.display='inline-block';
+}
+
+function avancarMini(){
+  miniIdx++;
+  if(miniIdx>=miniAtual.qs.length){finalizarMini();return;}
+  renderQuestaoMini();
+}
+
+function falarMini(){
+  falar(document.getElementById('mini-pergunta').textContent);
+}
+
+function finalizarMini(){
+  document.getElementById('mini-corpo').style.display='none';
+  let certas=0;
+  miniAtual.qs.forEach((q,i)=>{if(miniRespostas[i]===q.g) certas++;});
+  const total=miniAtual.qs.length;
+  const pct=Math.round(certas/total*100);
+  document.getElementById('mini-res-num').textContent=`${certas}/${total}`;
+  document.getElementById('mini-res-label').textContent=`${pct}% de aproveitamento`;
+  document.getElementById('mini-prog-bar').style.width='100%';
+  const rev=document.getElementById('mini-res-revisao');
+  rev.innerHTML=miniAtual.qs.map((q,i)=>{
+    const acertou=miniRespostas[i]===q.g;
+    const cor=acertou?'#dcfce7':'#fee2e2';
+    const bordaCor=acertou?'#15803d':'#dc2626';
+    return `<div style="background:${cor};border-left:4px solid ${bordaCor};border-radius:0 8px 8px 0;padding:10px 12px;margin-bottom:8px;font-size:.8rem">
+      <div style="font-weight:700;margin-bottom:4px">${acertou?'✓':'✗'} Q${i+1}. ${q.q.substring(0,80)}${q.q.length>80?'...':''}</div>
+      <div style="color:#374151">${acertou?'Acertou!':'Gabarito: '+String.fromCharCode(65+q.g)+') '+q.ops[q.g]}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('mini-resultado').classList.add('show');
+  salvarResultadoSimulado(certas, total);
+}
+
+function voltarMini(){
+  document.getElementById('mini-ativo').classList.remove('show');
+  document.getElementById('mini-lista').style.display='grid';
+  miniAtual=null; miniStarted=false;
 }
 
 function setSpeed(v, btn){
