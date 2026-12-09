@@ -332,6 +332,7 @@ header{background:linear-gradient(135deg,#052e16,#15803d,#16a34a);padding:18px 2
     <div class="tab" onclick="mudarTab('relatorio',this)">📊 Relatório</div>
     <div class="tab" onclick="mudarTab('plano',this)">📅 Plano de Estudo</div>
     <div class="tab" onclick="mudarTab('mini',this)">🎯 Mini Simulados</div>
+    <div class="tab" onclick="mudarTab('simdificil',this)">🔥 Simulado Difícil</div>
   </div>
 </div>
 
@@ -526,6 +527,38 @@ header{background:linear-gradient(135deg,#052e16,#15803d,#16a34a);padding:18px 2
         <div class="ex-res-label" id="mini-res-label"></div>
         <div id="mini-res-revisao" style="text-align:left;margin-top:16px;max-height:400px;overflow-y:auto"></div>
         <button onclick="voltarMini()" style="margin-top:16px;padding:10px 24px;border-radius:8px;border:none;background:var(--ace-primary);color:#fff;font-weight:600;cursor:pointer">Voltar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIMULADO DIFÍCIL -->
+  <div id="sec-simdificil" class="secao">
+    <div id="simdif-lista" class="exames-lista"></div>
+    <div id="simdif-ativo" class="exame-ativo">
+      <div class="ex-header">
+        <h2 id="simdif-titulo"></h2>
+        <p id="simdif-info"></p>
+      </div>
+      <div id="simdif-corpo">
+        <div class="mini-progresso"><div class="mini-prog-bar" id="simdif-prog-bar"></div></div>
+        <div class="ex-secao-label" id="simdif-sec-label"></div>
+        <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:14px">
+          <div class="ex-pergunta" id="simdif-pergunta" style="margin-bottom:0;flex:1"></div>
+          <button onclick="falarSimdif()" title="Ouvir" style="flex-shrink:0;background:#dc2626;border:none;color:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:.85rem;margin-top:2px">🔊</button>
+        </div>
+        <div class="ex-ops" id="simdif-ops"></div>
+        <div class="ex-explicacao" id="simdif-exp"></div>
+        <div class="ex-nav">
+          <button class="btn-ex-voltar" onclick="voltarSimdif()">← Sair</button>
+          <button class="btn-ex-pular" id="btn-simdif-pular" onclick="pularSimdif()">Pular ↷</button>
+          <button class="btn-ex-prox" id="btn-simdif-prox" onclick="avancarSimdif()" style="display:none">Próxima →</button>
+        </div>
+      </div>
+      <div class="ex-resultado" id="simdif-resultado">
+        <div class="ex-res-num" id="simdif-res-num"></div>
+        <div class="ex-res-label" id="simdif-res-label"></div>
+        <div id="simdif-res-revisao" style="text-align:left;margin-top:16px;max-height:400px;overflow-y:auto"></div>
+        <button onclick="voltarSimdif()" style="margin-top:16px;padding:10px 24px;border-radius:8px;border:none;background:var(--ace-primary);color:#fff;font-weight:600;cursor:pointer">Voltar</button>
       </div>
     </div>
   </div>
@@ -1747,6 +1780,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   renderMapa();
   renderExamesList();
   renderProvasLista();
+  renderSimdifList();
   mostrarRelatorio();
   const dark = localStorage.getItem('aceDark');
   if(dark==='1') document.body.setAttribute('data-dark','');
@@ -2482,6 +2516,7 @@ function mudarTab(id,el){
   if(id==='provas'){ voltarProvas(); }
   if(id==='plano') renderPlanoEstudo();
   if(id==='mini') renderMiniList();
+  if(id==='simdificil') renderSimdifList();
 }
 
 let _semanaAtiva = 1;
@@ -3087,6 +3122,369 @@ function toast(msg){
   t.textContent=msg;
   t.classList.add('show');
   setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ===================== SIMULADO DIFÍCIL =====================
+const SIMDIF_DATA = [
+  {
+    id:'dif1',
+    titulo:'Simulado Difícil 1 — Língua Portuguesa',
+    desc:'10 questões · Pegadinhas avançadas de gramática',
+    disc:'Português',
+    qs:[
+      {n:1,q:"Assinale a alternativa em que a concordância verbal está CORRETA segundo a norma culta:",
+       ops:["Fazem dois anos que não vejo o agente.","Faz dois anos que não vejo o agente.","Fazem dois anos que não vi o agente.","Faz dois anos que não viram o agente."],
+       g:1,exp:"'Fazer' no sentido de 'decorrer tempo' é verbo impessoal e fica no singular: 'Faz dois anos'. A pegadinha é que muitos concordam com o sintagma no plural imaginando que 'anos' é o sujeito — mas não há sujeito nesses verbos."},
+      {n:2,q:"'Lembro-me daqueles dias de campo.' Qual é a forma INCORRETA de reescrever essa frase mantendo o mesmo verbo?",
+       ops:["Recordo-me daqueles dias de campo.","Lembro aqueles dias de campo.","Me lembro daqueles dias de campo (registro informal).","Lembro daqueles dias de campo."],
+       g:3,exp:"'Lembrar' pronominal (lembrar-se) exige a preposição 'de': lembro-me DE. Já 'lembrar' não pronominal é VTD (sem preposição): 'lembro aqueles dias'. A opção D usa 'lembro de' sem o pronome reflexivo, o que é desvio da norma culta — a forma seria 'lembro aqueles dias' (VTD) ou 'lembro-me daqueles dias' (pronominal)."},
+      {n:3,q:"'O ACE entregou o relatório ______ diretora e ______ coordenadora.' Assinale o preenchimento CORRETO das lacunas:",
+       ops:["à / a","a / à","à / à","a / a"],
+       g:2,exp:"Ambas exigem crase: 'entregou à diretora' (preposição 'a' + artigo 'a') e 'entregou à coordenadora'. A pegadinha é pensar que a segunda não usa crase por já ter sido feita na primeira — mas cada complemento exige sua própria regência com preposição."},
+      {n:4,q:"Qual das frases apresenta ERRO de regência verbal?",
+       ops:["Aspirei ao cargo de supervisor desde o início.","O ACE assistiu ao treinamento completo.","Ele obedeceu o regulamento da vigilância.","O técnico aludiu às normas do protocolo."],
+       g:2,exp:"'Obedecer' é VTI (transitivo indireto) e rege preposição 'a': 'obedeceu AO regulamento'. A pegadinha é que o verbo parece exigir objeto direto por analogia com 'respeitar', 'cumprir', mas sua regência padrão é com 'a'."},
+      {n:5,q:"Identifique a frase com uso do HÍFEN correto conforme o acordo ortográfico vigente (2009):",
+       ops:["Antiinflamatório","Anti-inflamatório","Anti inflamatório","Antiinflamatório"],
+       g:1,exp:"Usa-se hífen quando o prefixo termina em vogal e o segundo elemento começa com a MESMA vogal ou com 'h': anti + inflamatório → anti-inflamatório (segundo elemento começa com 'i', igual ao 'i' de 'anti'). A regra mudou em 2009: se as vogais fossem diferentes, não haveria hífen."},
+      {n:6,q:"Na frase 'A equipe de agentes trabalhou arduamente', o adjetivo composto que se referisse a 'equipe' e 'agentes' deveria flexionar:",
+       ops:["Apenas o último elemento","Apenas o primeiro elemento","Ambos os elementos","Nenhum dos elementos, permanece invariável"],
+       g:0,exp:"Nos adjetivos compostos (como 'surdo-mudo', 'luso-brasileiro'), apenas o último elemento varia em gênero e número quando se refere a um substantivo: 'equipes luso-brasileiras'. A pegadinha é achar que ambos variam. Exceção: cores compostas ficam invariáveis ('camisas verde-limão')."},
+      {n:7,q:"'Nós nos encontramos com elas ontem.' A palavra 'nos' exerce qual função sintática?",
+       ops:["Objeto direto","Pronome reflexivo (objeto direto reflexivo)","Adjunto adverbial","Sujeito"],
+       g:1,exp:"'Encontrar-se' é verbo pronominal. O 'nos' é pronome reflexivo exercendo função de objeto direto reflexivo (nós nos encontramos = nós encontramos a nós mesmos). A pegadinha é confundir com objeto indireto ou com o pronome 'nós' de sujeito."},
+      {n:8,q:"Assinale a alternativa em que a crase está INCORRETAMENTE empregada:",
+       ops:["Fomos à reunião.","Refiro-me à aquela proposta.","Entreguei o documento à supervisora.","A palestra foi às 14h."],
+       g:1,exp:"Não se usa crase antes de pronomes demonstrativos 'aquele/a/es/as' quando isolados. A forma correta é 'àquela' (com acento que representa a fusão de 'a' + 'aquela'). A frase 'à aquela' tem crase redundante — seria 'àquela proposta' ou apenas 'a essa proposta'."},
+      {n:9,q:"Em 'Havia muitos criadouros no imóvel e existiam ratos nas calçadas', os verbos 'havia' e 'existiam' estão:",
+       ops:["Ambos corretos — 'haver' é impessoal, 'existir' concorda com o sujeito","Ambos incorretos — deveriam ser 'haviam' e 'existia'","'Havia' incorreto (deveria ser 'haviam'); 'existiam' correto","'Havia' correto; 'existiam' incorreto (deveria ser 'existia')"],
+       g:0,exp:"'Haver' no sentido de 'existir' é IMPESSOAL: sempre no singular (havia, haverá, haja). Já 'existir' é verbo pessoal e concorda com o sujeito: 'ratos existiam' → 'existiam'. A pegadinha clássica é usar 'haviam' por influência do plural."},
+      {n:10,q:"'Que horas são? — São duas.' A palavra 'São' é verbo de ligação ou verbo de predicado verbal? E como se classifica o predicado de 'São duas'?",
+       ops:["Verbo de ligação; predicado nominal","Verbo intransitivo; predicado verbal","Verbo de ligação; predicado verbo-nominal","Verbo intransitivo; predicado nominal"],
+       g:0,exp:"'São' (= são duas horas) é verbo de ligação ligando o sujeito elíptico 'elas' (as horas) ao predicativo 'duas'. O predicado é nominal porque o núcleo é o predicativo nominal. A pegadinha é classificar 'são' como intransitivo por parecer independente."}
+    ]
+  },
+  {
+    id:'dif2',
+    titulo:'Simulado Difícil 2 — Matemática',
+    desc:'10 questões · Raciocínio lógico e pegadinhas numéricas',
+    disc:'Matemática',
+    qs:[
+      {n:1,q:"Um produto custava R$ 100,00. Teve aumento de 20% e depois desconto de 20%. Qual o preço final?",
+       ops:["R$ 100,00","R$ 96,00","R$ 98,00","R$ 104,00"],
+       g:1,exp:"Pegadinha clássica! Aumento de 20%: R$100 × 1,20 = R$120. Desconto de 20%: R$120 × 0,80 = R$96. O resultado NÃO é R$100 porque os percentuais incidem sobre bases diferentes. 20% de 120 ≠ 20% de 100."},
+      {n:2,q:"Uma cisterna tem 3/4 de sua capacidade cheia com 900 litros. Qual é a capacidade total da cisterna?",
+       ops:["675 L","1.200 L","1.350 L","1.800 L"],
+       g:1,exp:"3/4 da capacidade = 900 L → capacidade total = 900 ÷ (3/4) = 900 × (4/3) = 1.200 L. Pegadinha: muitos multiplicam 900 × (3/4) = 675, confundindo 'fração da total' com 'calcular a fração de 900'."},
+      {n:3,q:"Se 6 ACE visitam 180 imóveis em 3 dias, quantos imóveis 4 ACE visitarão em 5 dias (mesma produtividade individual)?",
+       ops:["150","180","200","240"],
+       g:2,exp:"Produtividade por ACE por dia: 180 ÷ (6 × 3) = 10 imóveis/ACE/dia. Com 4 ACE em 5 dias: 4 × 5 × 10 = 200 imóveis. Pegadinha: confundir a relação direta (mais dias = mais imóveis) com a relação com o número de agentes."},
+      {n:4,q:"Qual é o MMC de 12, 15 e 18?",
+       ops:["3","90","180","360"],
+       g:1,exp:"12 = 2² × 3; 15 = 3 × 5; 18 = 2 × 3². MMC = 2² × 3² × 5 = 4 × 9 × 5 = 180. Pegadinha: a opção 90 é divisível por 12? 90 ÷ 12 = 7,5 — não é inteiro, logo não é MMC. 180 ÷ 12 = 15 ✓; 180 ÷ 15 = 12 ✓; 180 ÷ 18 = 10 ✓."},
+      {n:5,q:"Em uma pesquisa, 40% dos imóveis tinham criadouro tipo A e 25% tinham criadouro tipo B. Sabe-se que 10% tinham AMBOS os tipos. Qual o percentual com pelo menos um tipo?",
+       ops:["55%","65%","75%","45%"],
+       g:0,exp:"Pelo princípio da inclusão-exclusão: P(A∪B) = P(A) + P(B) − P(A∩B) = 40% + 25% − 10% = 55%. Pegadinha: somar 40% + 25% = 65% sem descontar os 10% que têm ambos."},
+      {n:6,q:"Um ACE caminha a 4 km/h na ida e retorna a 6 km/h pelo mesmo trajeto. Qual é a velocidade média em todo o percurso?",
+       ops:["4,8 km/h","5,0 km/h","5,2 km/h","4,5 km/h"],
+       g:0,exp:"Velocidade média em percursos iguais: Vm = (2 × V1 × V2) ÷ (V1 + V2) = (2 × 4 × 6) ÷ (4 + 6) = 48 ÷ 10 = 4,8 km/h. Pegadinha: fazer a média simples (4+6)/2 = 5 está errado pois os tempos são diferentes."},
+      {n:7,q:"Num grupo de 60 agentes, 1/3 são veteranos e os demais novatos. Dos veteranos, 50% já fizeram o curso avançado. Quantos veteranos ainda NÃO fizeram o curso avançado?",
+       ops:["10","15","20","30"],
+       g:0,exp:"Veteranos: 1/3 de 60 = 20. Dos 20, 50% já fizeram o curso = 10. Portanto 10 ainda não fizeram. Pegadinha: calcular 50% de 60 (= 30) em vez de 50% dos veteranos."},
+      {n:8,q:"Uma solução larvicida está em promoção: 'leve 3, pague 2'. O desconto efetivo sobre o preço normal de 3 unidades é de:",
+       ops:["25%","33,3%","50%","66,7%"],
+       g:1,exp:"Paga-se 2 de cada 3 = 2/3 do valor original. Desconto = 1 − 2/3 = 1/3 ≈ 33,3%. Pegadinha: marcar 25% (desconto de 1 unidade em 4, que seria 'leve 4 pague 3') ou 50%."},
+      {n:9,q:"Um termômetro registrou as temperaturas (°C) numa semana: 28, 30, 32, 29, 31, 33, 27. Qual é a mediana?",
+       ops:["29","30","31","30,5"],
+       g:1,exp:"Ordenar: 27, 28, 29, 30, 31, 32, 33. Com 7 valores, a mediana é o 4.º: 30. Pegadinha: calcular a média aritmética (= 210/7 = 30, coincidência neste caso) em vez da mediana, ou errar a posição central."},
+      {n:10,q:"Uma área retangular de 48 m² tem um de seus lados medindo 2 m a mais que o outro. Qual é o perímetro dessa área?",
+       ops:["28 m","24 m","32 m","20 m"],
+       g:0,exp:"x(x+2) = 48 → x² + 2x − 48 = 0 → (x+8)(x−6) = 0 → x = 6. Lados: 6 m e 8 m. Perímetro = 2(6+8) = 28 m. Pegadinha: usar x = 6 e calcular só a área novamente, ou confundir área com perímetro."}
+    ]
+  },
+  {
+    id:'dif3',
+    titulo:'Simulado Difícil 3 — Saúde Pública e SUS',
+    desc:'10 questões · Pegadinhas na legislação e conceitos do SUS',
+    disc:'SUS',
+    qs:[
+      {n:1,q:"Equidade no SUS significa:",
+       ops:["Atender a todos da mesma forma, sem distinção","Dar mais a quem mais precisa, reconhecendo desigualdades","Garantir acesso somente aos mais vulneráveis","Cobrar de acordo com a renda do usuário"],
+       g:1,exp:"Equidade ≠ igualdade. Equidade trata desigualmente os desiguais para reduzir iniquidades. A pegadinha é confundir com 'universalidade' (que garante acesso a todos) ou com 'igualdade' (tratar todos igualmente)."},
+      {n:2,q:"O Conselho de Saúde, conforme a Lei 8.142/1990, é um órgão:",
+       ops:["Consultivo e temporário, que se reúne a cada 4 anos","Deliberativo e permanente, que atua na formulação e controle da política de saúde","Deliberativo e temporário, que se reúne anualmente","Apenas consultivo e permanente, sem poder de decisão"],
+       g:1,exp:"O Conselho é PERMANENTE e DELIBERATIVO. A Conferência de Saúde (que se reúne a cada 4 anos) é que é temporária. Pegadinha frequente: inverter as características de Conselho e Conferência."},
+      {n:3,q:"A vacinação em massa contra a dengue é um exemplo de qual nível de prevenção?",
+       ops:["Prevenção secundária","Prevenção terciária","Prevenção primária","Reabilitação"],
+       g:2,exp:"Vacinação é prevenção primária (age antes da doença se instalar, eliminando o risco). Prevenção secundária é diagnóstico precoce (ex.: NS1 para dengue). Terciária é reabilitação. Pegadinha: associar vacina a 'secundária' por parecer uma intervenção posterior."},
+      {n:4,q:"A Lei 8.080/1990 e a Lei 8.142/1990 diferenciam-se porque:",
+       ops:["A 8.080 trata do controle social; a 8.142 organiza o SUS","A 8.080 organiza o SUS; a 8.142 dispõe sobre participação da comunidade e transferências financeiras","São idênticas, a 8.142 apenas atualiza a 8.080","A 8.080 é estadual; a 8.142 é federal"],
+       g:1,exp:"Lei 8.080/1990 = Lei Orgânica da Saúde (organização e funcionamento do SUS). Lei 8.142/1990 = participação da comunidade (Conselhos, Conferências) e transferências financeiras. Pegadinha: invertê-las."},
+      {n:5,q:"'Descentralização' como princípio organizativo do SUS implica:",
+       ops:["Que o Ministério da Saúde concentra todas as decisões","Que cada esfera de governo (federal, estadual, municipal) tem direção única sobre as ações de saúde em seu território","Que apenas os municípios gerenciam o SUS","Que estados e municípios dependem do governo federal para todas as decisões"],
+       g:1,exp:"Descentralização com 'direção única em cada esfera de governo' significa que cada nível tem autonomia na sua área, sem subordinação hierárquica para decisões locais. A pegadinha é confundir com 'cada nível manda no inferior' — na verdade, há direção única em CADA esfera."},
+      {n:6,q:"O LIRAa considera o índice de infestação SATISFATÓRIO quando está abaixo de:",
+       ops:["1%","2%","3,9%","4%"],
+       g:0,exp:"Índices do LIRAa: Satisfatório = < 1%; Alerta = 1% a 3,9%; Risco = ≥ 4%. Pegadinha frequente: marcar 4% como limite do satisfatório, quando na verdade é o limite do alerta para risco."},
+      {n:7,q:"O SINAN é o sistema de informação de saúde utilizado para:",
+       ops:["Registrar internações hospitalares","Registrar nascimentos e óbitos","Notificação compulsória de doenças e agravos","Controle de estoque de medicamentos do SUS"],
+       g:2,exp:"SINAN = Sistema de Informação de Agravos de Notificação. Registra casos de doenças de notificação compulsória (dengue, leptospirose, etc.). O SIH registra internações; o SIM registra óbitos; o SINASC registra nascidos vivos."},
+      {n:8,q:"A integralidade no SUS significa:",
+       ops:["Atender apenas casos de urgência e emergência","Oferecer atenção completa ao indivíduo, da promoção à reabilitação, sem fragmentação","Integrar serviços públicos e privados em rede","Atender apenas doenças infecciosas de notificação obrigatória"],
+       g:1,exp:"Integralidade = cuidado completo e contínuo, do nascimento à morte, incluindo promoção, prevenção, diagnóstico, tratamento e reabilitação. Pegadinha: confundir com 'integração' de serviços ou com atendimento hospitalar integral."},
+      {n:9,q:"A Carta de Ottawa (1986) é referência na Promoção da Saúde. Ela define CINCO campos de ação. Qual das opções NÃO é um deles?",
+       ops:["Elaboração de políticas públicas saudáveis","Criação de ambientes favoráveis","Reorientação dos serviços de saúde","Medicalização e tratamento precoce das doenças"],
+       g:3,exp:"Os 5 campos da Carta de Ottawa são: 1) Elaboração de políticas públicas saudáveis; 2) Criação de ambientes favoráveis; 3) Reforço da ação comunitária; 4) Desenvolvimento de habilidades pessoais; 5) Reorientação dos serviços de saúde. 'Medicalização e tratamento precoce' contradiz a filosofia da promoção da saúde."},
+      {n:10,q:"A diferença entre INCIDÊNCIA e PREVALÊNCIA em epidemiologia é:",
+       ops:["Incidência mede casos antigos; prevalência mede casos novos","Incidência mede casos NOVOS em um período; prevalência mede total de casos existentes (novos + antigos) em um momento","São sinônimos — ambas medem o número total de casos","Incidência aplica-se só a doenças crônicas; prevalência a doenças agudas"],
+       g:1,exp:"Incidência: casos NOVOS / população exposta × tempo. Prevalência: casos EXISTENTES (novos + antigos) / população em determinado momento. Pegadinha: inverter os conceitos ou dizer que são sinônimos."}
+    ]
+  },
+  {
+    id:'dif4',
+    titulo:'Simulado Difícil 4 — Visitas e Fiscalização',
+    desc:'10 questões · Pegadinhas em procedimentos e índices do ACE',
+    disc:'Visitas',
+    qs:[
+      {n:1,q:"No LIRAa, o imóvel classificado como 'B' significa:",
+       ops:["Bom — imóvel vistoriado sem foco de Aedes","Com foco — imóvel vistoriado COM presença de larvas de Aedes","Bloqueado — imóvel que recusou a visita","Baixo risco — imóvel sem qualquer criadouro potencial"],
+       g:1,exp:"No LIRAa: A = visitado SEM foco, B = visitado COM foco (positivo para larvas), F = fechado, R = recusa, T = terreno baldio. Pegadinha clássica: B de 'bom' (sem foco) — mas B é exatamente o contrário: imóvel positivo/com foco."},
+      {n:2,q:"A diferença entre o Índice de Infestação Predial (IIP) e o Índice de Breteau (IB) é:",
+       ops:["São sinônimos e calculam a mesma coisa","IIP = percentual de imóveis com foco; IB = número de recipientes positivos por 100 imóveis vistoriados","IIP = número de recipientes; IB = percentual de imóveis","IIP é calculado por bairro; IB é calculado por município"],
+       g:1,exp:"IIP (Índice de Infestação Predial) = (imóveis com foco / imóveis vistoriados) × 100 — percentual de IMÓVEIS positivos. IB (Índice de Breteau) = (recipientes positivos / imóveis vistoriados) × 100 — conta RECIPIENTES, não imóveis. Um imóvel pode ter vários recipientes."},
+      {n:3,q:"O LIRAa é realizado quantas vezes ao ano e em quais períodos?",
+       ops:["2 vezes: janeiro e julho","3 vezes: fevereiro, maio/junho e outubro","4 vezes: a cada trimestre","Mensalmente, em cada ciclo do ACE"],
+       g:1,exp:"O LIRAa é realizado 3 vezes ao ano (quadrimestral): fevereiro (pré-período chuvoso), maio/junho (pós-período chuvoso) e outubro (pré-período chuvoso do ano seguinte). Pegadinha: marcar 'mensalmente' confundindo com os ciclos operacionais normais."},
+      {n:4,q:"Quando o morador recusa a entrada do ACE, a conduta CORRETA é:",
+       ops:["Forçar a entrada imediatamente pois o ACE tem poder de polícia","Registrar como 'F' (fechado) no BAC e ignorar","Registrar como 'R' (recusa) no BAC, comunicar ao supervisor e aguardar suporte jurídico se necessário","Acionar a polícia para garantir entrada forçada imediata"],
+       g:2,exp:"Recusa = categoria 'R' no BAC. O ACE NUNCA força a entrada por conta própria. Registra a recusa, informa ao supervisor e, se necessário, aciona a autoridade sanitária para ingresso legal. Pegadinha: confundir 'R' (recusa) com 'F' (fechado — quando ninguém está em casa)."},
+      {n:5,q:"Um imóvel tem uma piscina bem mantida, com cloro, sem larvas. Como o ACE deve proceder?",
+       ops:["Registrar como imóvel com foco (B) pois piscinas são sempre criadouros","Registrar como sem foco (A), orientar sobre manutenção e vistoriar borda e equipamentos","Aplicar larvicida na piscina preventivamente","Notificar a vigilância sanitária para interdição da piscina"],
+       g:1,exp:"Piscina com cloro e bem mantida NÃO é criadouro ativo. O ACE registra sem foco (A), orienta sobre manutenção correta (troca de água, tampas, etc.) e vistoria bordas e equipamentos. Aplicar larvicida em piscina funcional é desnecessário e potencialmente perigoso."},
+      {n:6,q:"Na estratificação de risco usada pelo ACE, as áreas são classificadas conforme:",
+       ops:["O número de moradores por imóvel","Os índices de infestação e histórico epidemiológico para priorizar as ações","A renda média dos moradores","O tipo de pavimentação das ruas"],
+       g:1,exp:"A estratificação de risco baseia-se nos índices de infestação (LIRAa) e no histórico de casos de dengue/outras doenças para identificar áreas prioritárias. Isso permite concentrar esforços onde o risco é maior, otimizando os recursos disponíveis."},
+      {n:7,q:"O ACE encontra um imóvel completamente fechado (sem morador) e com sinais visíveis de acúmulo de água no quintal. A conduta é:",
+       ops:["Pular o muro e eliminar os criadouros imediatamente","Registrar como 'F' no BAC, comunicar ao supervisor e tentar contato com o proprietário","Registrar como 'A' (sem foco) pois não foi possível verificar","Abandonar o registro desse imóvel"],
+       g:1,exp:"Imóvel fechado = categoria 'F' no BAC. O ACE registra a situação, comunica ao supervisor para identificação do proprietário e retorna na próxima rodada. Escalar o muro sem autorização é ilegal. Registrar como 'A' é incorreto pois não houve vistoria efetiva."},
+      {n:8,q:"O Boletim de Acompanhamento de Campo (BAC) deve conter OBRIGATORIAMENTE:",
+       ops:["Apenas o endereço e o nome do morador","Endereço, tipo de visita, situação do imóvel, recipientes inspecionados, criadouros encontrados e ações realizadas","Apenas os focos encontrados e o nome do agente","O resultado financeiro das visitas realizadas"],
+       g:1,exp:"O BAC é o registro oficial do trabalho do ACE e deve conter: endereço, tipo de imóvel, tipo de visita (normal/complementar), situação de acesso, recipientes vistoriados por categoria, criadouros encontrados, tratamento realizado e classificação final (A, B, F, R ou T)."},
+      {n:9,q:"Durante a visita, o ACE deve dar prioridade para eliminar qual tipo de criadouro?",
+       ops:["Pneus velhos, pois são o principal criadouro do Aedes no Brasil","Caixas d'água sem tampa, pois armazenam grande volume de água limpa e parada","Vasos de plantas com pires, pois são os mais numerosos","Calhas entupidas, pois acumulam mais água"],
+       g:1,exp:"Caixas d'água sem tampa são o principal criadouro por volume (podem ter centenas de litros) e por favorecer a reprodução em massa. Pneus são problemáticos em depósitos, mas a caixa d'água é prioridade por volume e localização domiciliar. Pegadinha: marcar pneus, que aparecem mais nas mídias."},
+      {n:10,q:"Em qual situação o ACE pode aplicar LARVICIDA na visita?",
+       ops:["Em qualquer recipiente com água parada, sempre","Apenas em recipientes que NÃO podem ser eliminados (mecânicamente), como caixas d'água grandes e recipientes fixos","Em todos os imóveis visitados, preventivamente","Apenas em imóveis com histórico de dengue confirmada"],
+       g:1,exp:"O controle mecânico (eliminar, tampar, descartar) é sempre preferível. O larvicida é reservado para recipientes que não podem ser eliminados por meios mecânicos (ex.: caixa d'água grande, calha permanente). Aplicar em todos os recipientes é desnecessário e pode gerar resistência do vetor."}
+    ]
+  },
+  {
+    id:'dif5',
+    titulo:'Simulado Difícil 5 — Endemias e Doenças',
+    desc:'10 questões · Pegadinhas sobre vetores, fases e transmissão',
+    disc:'Endemias',
+    qs:[
+      {n:1,q:"A fase de MAIOR RISCO de evolução para dengue grave ocorre:",
+       ops:["No pico da febre (1.º ao 2.º dia)","Logo após a QUEDA da febre (fase crítica, 3.º ao 6.º dia)","Na fase de recuperação (após o 7.º dia)","A dengue não apresenta fases de risco distintas"],
+       g:1,exp:"Pegadinha clássica: o paciente e o médico relaxam quando a febre cai, mas é exatamente nesse momento (fase crítica) que pode ocorrer extravasamento de plasma e choque. Os pacientes que melhoram subitamente da febre precisam de mais atenção, não menos."},
+      {n:2,q:"O Zika vírus se diferencia da dengue e chikungunya por ter transmissão:",
+       ops:["Apenas vetorial (pelo Aedes aegypti)","Vetorial, sexual, transfusional e vertical (mãe–filho)","Apenas por contato com secreções","Apenas por transfusão sanguínea"],
+       g:1,exp:"O Zika tem transmissão SEXUAL comprovada (único entre as três arboviroses), além de vetorial, transfusional e vertical. Isso torna o Zika especialmente perigoso para gestantes, que podem transmitir ao feto causando microcefalia."},
+      {n:3,q:"A principal diferença entre Plasmodium vivax e Plasmodium falciparum é:",
+       ops:["P. vivax é mais letal e causa malária cerebral","P. vivax forma hipnozoítas no fígado causando recaídas; P. falciparum é o mais letal","P. falciparum é mais comum no Brasil; P. vivax causa malária cerebral","Ambas as espécies têm a mesma gravidade clínica e tratamento"],
+       g:1,exp:"P. vivax: espécie mais prevalente no Brasil, forma hipnozoítas (dormentes no fígado) → recaídas → usa primaquina. P. falciparum: mais letal, causa malária cerebral, sem hipnozoítas. Pegadinha: inverter qual é mais letal ou qual causa recaídas."},
+      {n:4,q:"A leishmaniose tegumentar americana (LTA) e a leishmaniose visceral (LV) se diferenciam porque:",
+       ops:["LTA é fatal sem tratamento; LV é autolimitada","LTA afeta pele e mucosas; LV afeta órgãos internos (fígado, baço, medula) e pode ser fatal sem tratamento","LTA é transmitida pelo barbeiro; LV pelo mosquito-palha","Ambas são transmitidas pelo Aedes aegypti"],
+       g:1,exp:"LTA = úlceras em pele e mucosas, raramente fatal. LV (calazar) = comprometimento sistêmico (fígado, baço, medula óssea), anemia, emagrecimento — fatal em até 90% sem tratamento. Ambas são transmitidas pelo flebotomíneo (mosquito-palha/Lutzomyia), não pelo barbeiro ou Aedes."},
+      {n:5,q:"Na doença de Chagas, o Trypanosoma cruzi penetra no hospedeiro através de:",
+       ops:["Picada direta do barbeiro que injeta o parasita","Contato das fezes do barbeiro (contendo tripomastigotas) com mucosas ou pele lesada coçada","Inalação de poeira contaminada pelas fezes do barbeiro","Contato com urina do barbeiro infectado"],
+       g:1,exp:"Pegadinha fundamental: o barbeiro PICA para se alimentar mas NÃO injeta o parasita — ele DEFECA próximo ao local da picada. O parasita (Trypanosoma cruzi) está nas fezes. Ao coçar o local irritado, a pessoa introduz as fezes com T. cruzi pela pele ou mucosas."},
+      {n:6,q:"A leptospirose é transmitida de pessoa para pessoa?",
+       ops:["Sim, pelo contato com sangue do infectado","Sim, por gotículas respiratórias","Não — a transmissão é pelo contato ambiental com urina de roedores infectados","Sim, por picada de inseto vetor"],
+       g:2,exp:"A leptospirose NÃO se transmite de pessoa para pessoa (ou é extremamente rara). A transmissão é pelo contato da pele com lesões ou mucosas com água/solo contaminados pela urina de ratos. Essa é uma pergunta que testa se o candidato confunde com doenças respiratórias."},
+      {n:7,q:"O nome 'Chikungunya' significa, em língua makonde:",
+       ops:["Febre do mosquito","Aquele que se curva (pela intensa dor articular)","Doença das manchas vermelhas","Febre da floresta tropical"],
+       g:1,exp:"'Chikungunya' vem da língua makonde (Tanzânia/Moçambique) e significa 'aquele que se dobra' ou 'aquele que anda curvado', referindo-se à postura característica dos pacientes com artralgia intensa que os impede de se endireitar. Detalhe curioso que cai em provas."},
+      {n:8,q:"O sinal de Romaña, característico da fase aguda da doença de Chagas, consiste em:",
+       ops:["Úlcera dolorosa no local da picada do barbeiro","Edema bipalpebral UNILATERAL e indolor quando o T. cruzi penetra pela conjuntiva","Febre periódica com calafrios como na malária","Manchas hemorrágicas espalhadas pelo corpo"],
+       g:1,exp:"Sinal de Romaña = edema bipalpebral UNILATERAL (de um só olho) e INDOLOR — sinal patognomônico da fase aguda quando a porta de entrada é a conjuntiva ocular. Pegadinha: 'bilateral' parece mais correto intuitivamente, mas o edema é de apenas um lado (o do olho afetado)."},
+      {n:9,q:"Qual exame laboratorial é o mais indicado para confirmar dengue nos PRIMEIROS 5 dias de sintomas?",
+       ops:["Sorologia IgM (detecta anticorpos)","Antígeno NS1 (proteína não estrutural do vírus)","Hemocultura","PCR de fezes"],
+       g:1,exp:"O antígeno NS1 é detectável nos primeiros dias de infecção (fase aguda virêmica). A sorologia IgM/IgG só é detectável a partir do 5.º dia (fase imunológica). Pegadinha: marcar IgM por parecer a 'resposta de laboratório' mais conhecida, mas ela é tardia para a fase aguda."},
+      {n:10,q:"A febre amarela urbana e a dengue compartilham o mesmo vetor. Qual é ele?",
+       ops:["Anopheles darlingi","Culex quinquefasciatus","Aedes aegypti","Lutzomyia longipalpis"],
+       g:2,exp:"O Aedes aegypti transmite dengue, Zika, Chikungunya E febre amarela urbana. Pegadinha: a febre amarela SILVESTRE tem vetores diferentes (Haemagogus e Sabethes), mas a febre amarela URBANA (erradicada no Brasil desde 1942, com risco de reemergência) tem o Aedes aegypti como vetor — o mesmo da dengue."}
+    ]
+  },
+  {
+    id:'dif6',
+    titulo:'Simulado Difícil 6 — Conhecimentos em Informática',
+    desc:'10 questões · Pegadinhas em atalhos, funções e conceitos',
+    disc:'Informática',
+    qs:[
+      {n:1,q:"No MS-Word em português brasileiro, qual atalho aplica NEGRITO ao texto selecionado?",
+       ops:["Ctrl+N","Ctrl+B","Ctrl+G","Ctrl+E"],
+       g:1,exp:"Pegadinha: em português intuitivo seria Ctrl+N (de 'Negrito'), mas no MS-Office o atalho é Ctrl+B (do inglês 'Bold'). Ctrl+N no Word cria um Novo documento. Ctrl+G aplica sublinhado (de 'Grifo'). Ctrl+I aplica itálico (de 'Itálico')."},
+      {n:2,q:"Qual a diferença entre ANIMAÇÃO e TRANSIÇÃO no MS-PowerPoint?",
+       ops:["São sinônimos — ambas se referem ao efeito visual entre slides","Animação = efeito aplicado a OBJETOS dentro do slide; Transição = efeito visual AO MUDAR de um slide para o próximo","Transição = efeito aplicado a OBJETOS dentro do slide; Animação = efeito entre slides","Animação é usada apenas em imagens; Transição apenas em textos"],
+       g:1,exp:"Animação aplica efeitos (entrada, ênfase, saída) a elementos DENTRO do slide (textos, imagens, formas). Transição é o efeito visual que ocorre AO PASSAR de um slide para outro durante a apresentação. São recursos completamente diferentes no PowerPoint."},
+      {n:3,q:"No MS-Excel, qual a diferença entre =CONT.NÚM() e =CONT.VALORES()?",
+       ops:["São idênticas","=CONT.NÚM() conta apenas células com números; =CONT.VALORES() conta todas as células não vazias (números, texto, etc.)","=CONT.VALORES() conta apenas números; =CONT.NÚM() conta tudo","=CONT.NÚM() conta células vazias; =CONT.VALORES() conta preenchidas com texto"],
+       g:1,exp:"=CONT.NÚM(intervalo): conta apenas células com valores NUMÉRICOS. =CONT.VALORES(intervalo): conta todas as células NÃO VAZIAS (números, texto, datas, lógicos). =CONTAR.VAZIO conta células vazias. Pegadinha: confundir as três funções nas provas."},
+      {n:4,q:"No MS-Excel, a referência $A1 (apenas a coluna fixada) é chamada de:",
+       ops:["Referência absoluta","Referência relativa","Referência mista (coluna fixada, linha variável)","Referência circular"],
+       g:2,exp:"Referência mista tem apenas parte da célula fixada. $A1 = coluna A fixada, linha varia ao copiar. A$1 = linha 1 fixada, coluna varia. $A$1 = absoluta (tudo fixo). A1 = relativa (tudo varia). Pegadinha: chamar qualquer referência com $ de 'absoluta'."},
+      {n:5,q:"No MS-PowerPoint, F5 inicia a apresentação do PRIMEIRO slide e Shift+F5 inicia:",
+       ops:["Do último slide","Do slide atual","Do slide seguinte","Abre o modo de edição"],
+       g:1,exp:"F5 = apresentação do primeiro slide. Shift+F5 = apresentação do slide ATUAL (útil para testar um slide específico sem reiniciar do início). Pegadinha: inverter os dois atalhos ou marcar 'do último slide'."},
+      {n:6,q:"O protocolo SMTP difere do IMAP e do POP3 porque:",
+       ops:["SMTP é para recebimento; IMAP e POP3 são para envio","SMTP é para ENVIO de e-mails; IMAP e POP3 são para RECEBIMENTO e acesso às caixas de entrada","São equivalentes e intercambiáveis","SMTP é mais seguro que IMAP e POP3"],
+       g:1,exp:"SMTP (Simple Mail Transfer Protocol) = ENVIO de e-mails entre servidores. POP3 (Post Office Protocol 3) = baixar e-mails do servidor para o cliente. IMAP (Internet Message Access Protocol) = acessar e gerenciar e-mails no servidor sem baixar. Pegadinha clássica: inverter envio e recebimento."},
+      {n:7,q:"No MS-Windows, qual atalho BLOQUEIA o computador (tela de login) imediatamente?",
+       ops:["Alt+F4","Ctrl+Alt+Del","Windows+L","Ctrl+Shift+Esc"],
+       g:2,exp:"Windows+L bloqueia o computador instantaneamente. Alt+F4 fecha a janela ativa. Ctrl+Alt+Del abre o menu de segurança (com várias opções, incluindo bloquear). Ctrl+Shift+Esc abre o Gerenciador de Tarefas diretamente. Pegadinha: marcar Ctrl+Alt+Del que tem um passo a mais."},
+      {n:8,q:"No MS-Excel, ao pressionar F4 sobre uma referência de célula durante a edição, o que acontece?",
+       ops:["Desfaz a última ação","Copia a fórmula para a célula abaixo","Alterna entre referência relativa, absoluta e mista ($A$1 → A$1 → $A1 → A1)","Abre a janela de ajuda"],
+       g:2,exp:"F4 (na barra de fórmulas) cicla entre os tipos de referência: A1 → $A$1 (absoluta) → A$1 (linha fixa) → $A1 (coluna fixa) → A1 (relativa). É um atalho fundamental para fixar referências sem digitar $ manualmente. Pegadinha: confundir com Ctrl+Z (desfazer)."},
+      {n:9,q:"Em uma URL como 'https://www.saude.gov.br/ace', o que representa o 'https'?",
+       ops:["O nome do site","O protocolo de comunicação seguro (HTTP + criptografia SSL/TLS)","O domínio de topo do governo","O endereço IP do servidor"],
+       g:1,exp:"Na URL, 'https' = protocolo HyperText Transfer Protocol Secure, que usa criptografia SSL/TLS para proteger a comunicação. 'www.saude.gov.br' é o domínio (host). '/ace' é o caminho (path). Pegadinha: confundir protocolo com domínio."},
+      {n:10,q:"No MS-Excel, ao digitar uma fórmula, qual símbolo DEVE obrigatoriamente iniciar a expressão para que seja reconhecida como cálculo?",
+       ops:["# (sustenido)","@ (arroba)","= (igual)","$ (cifrão)"],
+       g:2,exp:"Toda fórmula no Excel DEVE começar com = (igual). Sem o sinal de igual, o Excel trata o conteúdo como texto. Exemplo: sem '=', '1+2' aparece como texto '1+2'; com '=1+2', o Excel calcula e exibe 3. Pegadinha: marcar '$' por associação com referência absoluta."}
+    ]
+  }
+];
+
+// ===================== RENDER SIMULADO DIFÍCIL =====================
+let simdifAtual=null, simdifIdx=0, simdifRespostas={};
+
+function renderSimdifList(){
+  const el = document.getElementById('simdif-lista');
+  if(!el) return;
+  el.style.display = '';
+  document.getElementById('simdif-ativo').classList.remove('show');
+  el.innerHTML = SIMDIF_DATA.map(s=>`
+    <div class="exame-card" style="border-left:5px solid #dc2626">
+      <div class="exame-info">
+        <h3>${s.titulo}</h3>
+        <p>${s.desc}</p>
+        <span class="badge-qtd" style="background:#dc2626">${s.qs.length} questões</span>
+      </div>
+      <button class="btn-iniciar" style="background:#dc2626" onclick="iniciarSimdif('${s.id}')">▶ Iniciar</button>
+    </div>
+  `).join('');
+}
+
+function iniciarSimdif(id){
+  simdifAtual = SIMDIF_DATA.find(s=>s.id===id);
+  simdifIdx=0; simdifRespostas={};
+  document.getElementById('simdif-lista').style.display='none';
+  document.getElementById('simdif-ativo').classList.add('show');
+  document.getElementById('simdif-titulo').textContent = simdifAtual.titulo;
+  document.getElementById('simdif-info').textContent = simdifAtual.desc;
+  document.getElementById('simdif-resultado').classList.remove('show');
+  document.getElementById('simdif-corpo').style.display='block';
+  renderQuestaoSimdif();
+}
+
+function renderQuestaoSimdif(){
+  if(!simdifAtual) return;
+  const q = simdifAtual.qs[simdifIdx];
+  const total = simdifAtual.qs.length;
+  document.getElementById('simdif-prog-bar').style.width=`${((simdifIdx)/total)*100}%`;
+  document.getElementById('simdif-sec-label').textContent = `Questão ${simdifIdx+1} de ${total} · ${simdifAtual.disc}`;
+  document.getElementById('simdif-pergunta').textContent = `Q${q.n}. ${q.q}`;
+  document.getElementById('simdif-exp').classList.remove('show');
+  document.getElementById('simdif-exp').textContent='';
+  document.getElementById('btn-simdif-prox').style.display='none';
+  document.getElementById('btn-simdif-pular').style.display='inline-block';
+  const ops = document.getElementById('simdif-ops');
+  ops.innerHTML = q.ops.map((o,i)=>`
+    <button class="ex-op" data-idx="${i}">
+      <span style="font-weight:700;min-width:18px">${String.fromCharCode(65+i)})</span>
+      <span>${o}</span>
+    </button>
+  `).join('');
+  ops.querySelectorAll('.ex-op').forEach((btn,i)=>{
+    btn.addEventListener('click',()=>responderSimdif(i));
+  });
+}
+
+function responderSimdif(idx){
+  if(simdifRespostas[simdifIdx]!==undefined) return;
+  simdifRespostas[simdifIdx]=idx;
+  const q = simdifAtual.qs[simdifIdx];
+  document.querySelectorAll('#simdif-ops .ex-op').forEach((b,i)=>{
+    b.disabled=true;
+    if(i===q.g) b.classList.add('correta');
+    else if(i===idx) b.classList.add('errada');
+  });
+  document.getElementById('simdif-exp').textContent=q.exp;
+  document.getElementById('simdif-exp').classList.add('show');
+  document.getElementById('btn-simdif-pular').style.display='none';
+  const isLast = simdifIdx>=simdifAtual.qs.length-1;
+  const btn = document.getElementById('btn-simdif-prox');
+  btn.textContent = isLast?'Ver Resultado →':'Próxima →';
+  btn.style.display='inline-block';
+}
+
+function avancarSimdif(){
+  simdifIdx++;
+  if(simdifIdx>=simdifAtual.qs.length){finalizarSimdif();return;}
+  renderQuestaoSimdif();
+}
+
+function falarSimdif(){
+  falar(document.getElementById('simdif-pergunta').textContent);
+}
+
+function pularSimdif(){
+  if(simdifRespostas[simdifIdx]!==undefined) return;
+  simdifRespostas[simdifIdx]='pulada';
+  document.getElementById('btn-simdif-pular').style.display='none';
+  const isLast = simdifIdx>=simdifAtual.qs.length-1;
+  const btn = document.getElementById('btn-simdif-prox');
+  btn.textContent = isLast?'Ver Resultado →':'Próxima →';
+  btn.style.display='inline-block';
+}
+
+function finalizarSimdif(){
+  document.getElementById('simdif-corpo').style.display='none';
+  document.getElementById('simdif-prog-bar').style.width='100%';
+  let certas=0, puladas=0;
+  simdifAtual.qs.forEach((q,i)=>{
+    if(simdifRespostas[i]==='pulada') puladas++;
+    else if(simdifRespostas[i]===q.g) certas++;
+  });
+  const total=simdifAtual.qs.length;
+  const respondidas=total-puladas;
+  const pct=respondidas>0?Math.round(certas/respondidas*100):0;
+  document.getElementById('simdif-res-num').textContent=`${certas}/${respondidas}`;
+  const labelExtra = puladas>0?` · ${puladas} pulada(s)`:'';
+  document.getElementById('simdif-res-label').textContent=`${pct}% de aproveitamento — ${certas} certa(s), ${respondidas-certas} errada(s)${labelExtra}`;
+  const rev=document.getElementById('simdif-res-revisao');
+  rev.innerHTML=simdifAtual.qs.map((q,i)=>{
+    const resp=simdifRespostas[i];
+    const pulou=resp==='pulada';
+    const acertou=resp===q.g;
+    const cor=pulou?'#fef9c3':acertou?'#dcfce7':'#fee2e2';
+    const bordaCor=pulou?'#ca8a04':acertou?'#15803d':'#dc2626';
+    const icone=pulou?'↷':acertou?'✓':'✗';
+    const label=pulou?'Pulada — Gabarito: '+String.fromCharCode(65+q.g)+') '+q.ops[q.g]:acertou?'Correto!':'Gabarito: '+String.fromCharCode(65+q.g)+') '+q.ops[q.g];
+    return `<div style="background:${cor};border-left:4px solid ${bordaCor};border-radius:0 8px 8px 0;padding:10px 12px;margin-bottom:8px;font-size:.8rem">
+      <div style="font-weight:700;margin-bottom:4px">${icone} Q${i+1}. ${q.q.substring(0,100)}${q.q.length>100?'...':''}</div>
+      <div style="color:#374151">${label}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('simdif-resultado').classList.add('show');
+  salvarResultadoSimulado(certas,total);
+}
+
+function voltarSimdif(){
+  document.getElementById('simdif-ativo').classList.remove('show');
+  document.getElementById('simdif-lista').style.display='grid';
+  simdifAtual=null;
 }
 </script>
 </body>
