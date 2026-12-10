@@ -542,6 +542,10 @@ header{background:linear-gradient(135deg,#052e16,#15803d,#16a34a);padding:18px 2
       <div id="simdif-corpo">
         <div class="mini-progresso"><div class="mini-prog-bar" id="simdif-prog-bar"></div></div>
         <div class="ex-secao-label" id="simdif-sec-label"></div>
+        <div class="texto-base-wrap" id="simdif-texto-wrap" style="display:none">
+          <button class="texto-base-toggle" onclick="this.parentElement.classList.toggle('open')">📄 Texto Base — clique para ler</button>
+          <div class="texto-base-conteudo" id="simdif-texto-conteudo"></div>
+        </div>
         <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:14px">
           <div class="ex-pergunta" id="simdif-pergunta" style="margin-bottom:0;flex:1"></div>
           <button onclick="falarSimdif()" title="Ouvir" style="flex-shrink:0;background:#dc2626;border:none;color:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:.85rem;margin-top:2px">🔊</button>
@@ -3435,6 +3439,19 @@ const SIMDIF_DATA = [
     titulo:'Simulado 7C — IBAM · Língua Portuguesa',
     desc:'10 questões · Interpretação de texto: Ecoansiedade — IBAM 2026',
     disc:'Português',
+    textoBase:`<strong>ECOANSIEDADE COMO RESPOSTA À CRISE AMBIENTAL</strong><br><em>Vinícius de Avelar São Pedro e Danielle Gonzalez</em><br><br>
+&nbsp;&nbsp;&nbsp;&nbsp;"Temperatura média global é a maior desde o início das medições". "Perda de biodiversidade se aproxima do ponto de não retorno". "Incêndios batem recorde no Pantanal e na Amazônia". "Temporada de tornados será a mais devastadora em décadas". Manchetes como essas se tornaram cotidianas e, se por um lado, deixam clara a gravidade e urgência da atual crise ambiental, por outro, apontam para um cenário apocalíptico e desesperançoso.<br><br>
+&nbsp;&nbsp;&nbsp;&nbsp;Por se tratar de uma crise global, cuja solução demanda transformações profundas nos diferentes setores da sociedade, é de suma importância que a população seja devidamente esclarecida e sensibilizada sobre os problemas ambientais.<br><br>
+&nbsp;&nbsp;&nbsp;&nbsp;No entanto, tão importante quanto divulgar os dados científicos é possibilitar às pessoas o devido preparo emocional e a força de vontade para o enfrentamento da degradação ambiental. Nesse sentido, a comunicação da crise ecológica, seja ela feita pelos noticiários, relatórios técnicos ou livros didáticos, tem se mostrado eficiente como alerta, mas pouco promissora em seu potencial de mobilização.<br><br>
+&nbsp;&nbsp;&nbsp;&nbsp;A atual crise ambiental já é um fator <strong>reconhecidamente</strong> impactante sobre a saúde mental das pessoas. A iminência de catástrofes climáticas, a perda gradativa dos recursos naturais e dos serviços ecossistêmicos e a incerteza da manutenção da vida no planeta tal como a conhecemos são alguns dos fatores que geram emoções como medo, ansiedade e desespero.<br><br>
+&nbsp;&nbsp;&nbsp;&nbsp;Esse mal-estar causado pela crise ambiental se tornou um interesse específico da psicologia há menos de duas décadas.<br><br>
+&nbsp;&nbsp;&nbsp;&nbsp;Classificada como um tipo de emoção moral, decorrente do cuidado inspirado pela crise ecológica, a ecoansiedade não se caracteriza necessariamente como um quadro patológico e sequer é considerada um transtorno mental. Na verdade, ela pode até agir como força motivadora de condutas pró-ambientais ou, contrariamente, <strong>pode atuar</strong> como fator paralisante e desmotivador.<br><br>
+&nbsp;&nbsp;&nbsp;&nbsp;Diversos fatores psicossociais podem influenciar os efeitos da ecoansiedade sobre o indivíduo, e compreendê-los pode ajudar a minimizar seus impactos negativos e potencializar os positivos. Como é de se esperar, a ecoansiedade é mais frequente em pessoas que vivem em maior contato com a natureza, sobretudo aquelas afetadas diretamente por problemas ambientais, como enchentes, queimadas e escassez de recursos naturais.<br><br>
+&nbsp;&nbsp;&nbsp;&nbsp;Outro grupo particularmente propenso à ecoansiedade é o de profissionais e militantes que atuam na área ambiental. A proximidade destes com os impactos ambientais, a frequência e profundidade com que acessam os dados científicos e uma tendência a maior sensibilidade em relação à temática ambiental são vistos como principais fatores de vulnerabilidade desse público à ecoansiedade.<br><br>
+&nbsp;&nbsp;&nbsp;&nbsp;A faixa etária é outro importante fator de propensão à ecoansiedade, sendo mais frequente em crianças, adolescentes e jovens.<br><br>
+&nbsp;&nbsp;&nbsp;&nbsp;Vale lembrar que outros fatores, como desigualdade intergeracional, precarização do trabalho e efeitos colaterais das redes sociais, agravam o quadro mental desse público, levando a índices atuais de ansiedade e depressão sem precedentes entre adolescentes e jovens adultos mundo afora.<br><br>
+&nbsp;&nbsp;&nbsp;&nbsp;Por se tratar de um fenômeno relativamente recente, com consequências gerais ainda pouco compreendidas, ainda há pouca informação na literatura sobre como lidar com a ecoansiedade e, sobretudo, como evitar seu potencial efeito desmotivador na luta contra a crise ambiental.<br><br>
+&nbsp;&nbsp;&nbsp;&nbsp;Estudiosos da ecoansiedade afirmam que o otimismo e a esperança realistas – <strong>isto é</strong>, quando não baseados em negação da realidade – estão entre os fatores que mais contribuem para a prática de comportamentos pró-ambientais. Nesse sentido, garantir que se mantenha uma perspectiva positiva no horizonte de possibilidades para o futuro é tarefa fundamental na luta contra a degradação ambiental.`,
     qs:[
       {n:1,q:"[Texto: Ecoansiedade como resposta à crise ambiental] O título do texto ('Ecoansiedade como resposta à crise ambiental') explicita uma relação de:",
        ops:["condicionalidade","causalidade","temporalidade","contrariedade"],
@@ -3513,6 +3530,17 @@ function renderQuestaoSimdif(){
   document.getElementById('simdif-exp').textContent='';
   document.getElementById('btn-simdif-prox').style.display='none';
   document.getElementById('btn-simdif-pular').style.display='inline-block';
+  // exibe texto base se o simulado tiver
+  const textoWrap = document.getElementById('simdif-texto-wrap');
+  if(textoWrap){
+    if(simdifAtual.textoBase){
+      textoWrap.style.display='';
+      const conteudo = document.getElementById('simdif-texto-conteudo');
+      if(conteudo) conteudo.innerHTML = simdifAtual.textoBase;
+    } else {
+      textoWrap.style.display='none';
+    }
+  }
   const ops = document.getElementById('simdif-ops');
   ops.innerHTML = q.ops.map((o,i)=>`
     <button class="ex-op" data-idx="${i}">
